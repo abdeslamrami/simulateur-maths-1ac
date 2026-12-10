@@ -19,7 +19,7 @@ select{padding:7px 8px}
 .ctl input[type=range]{width:100%}
 .cap{font-size:13px;color:var(--ts);margin:14px 0 2px}
 svg{display:block;width:100%;max-width:100%;height:auto}
-svg text.ts{fill:var(--ts);font-size:12px}
+svg text.ts{fill:var(--ts);font-size:calc(12px*var(--ts,1))}
 .mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 10px}
 .m{background:var(--bn);border-radius:8px;padding:10px 12px}
 .m span{font-size:12px;color:var(--ts);display:block}
@@ -174,8 +174,8 @@ html,body{background:#fff!important}
 .qbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 24px}
 #sim{border-radius:12px;border:1px solid var(--bs);background-color:var(--bn);background-image:radial-gradient(rgba(130,128,118,.22) 1px,transparent 1.2px),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%);background-size:20px 20px,100% 100%;box-shadow:inset 0 1px 6px rgba(0,0,0,.06)}
 svg text{font-family:inherit;paint-order:stroke;}
-svg text{fill:var(--tp);font-size:13px}
-svg text.ts{fill:var(--ts);font-size:12px}
+svg text{fill:var(--tp);font-size:calc(13px*var(--ts,1))}
+svg text.ts{fill:var(--ts);font-size:calc(12px*var(--ts,1))}
 .fiche h4{margin:10px 0 2px;font-size:13px;color:var(--ta)}
 .fiche p,.fiche ul{margin:0;font-size:14px}.fiche ul{padding-left:18px}
 .ph{border-left:3px solid var(--ta);padding:4px 10px;margin:8px 0;background:var(--bn);border-radius:0 8px 8px 0}
@@ -288,6 +288,9 @@ svg text:not([style*="fill:#"]){stroke:var(--bg);stroke-width:3px;stroke-linejoi
 html.tab #proj.xo .c-fiche{display:block!important;font-size:clamp(17px,1.9vw,28px)}html.tab #proj.xo .pgrid{grid-template-columns:minmax(0,1fr)!important;padding:14px 5vw}html.tab #proj.xo .c-fiche .ch{font-size:clamp(13px,1.2vw,18px)}html.tab #proj.xo .c-fiche input,html.tab #proj.xo .c-fiche button,html.tab #proj.xo .c-fiche label{font-size:inherit}html.tab #proj.xo .c-fiche input[type=text]{width:min(260px,50%)}
 html.tab #proj.xo .pgrid{max-width:none!important;display:block!important}html.tab #proj.xo .pr{width:min(1100px,100%);margin:0 auto}html.tab #proj.xo .xs li,html.tab #proj.xo .xfb,html.tab #proj.xo .xnum span,html.tab #proj.xo .xbar button,html.tab #proj.xo .c-fiche .xs,html.tab #proj.xo .c-fiche small,html.tab #proj.xo .c-fiche span{font-size:inherit}
 html.tab #proj.xo .pgrid{display:flex!important;flex-direction:column;justify-content:center;align-items:center}html.tab #proj.xo .pr{margin:auto}html.tab #proj.xo .c-fiche{margin-bottom:0}
+html.tab #pdesc{left:12px;right:calc(342px + 12px);padding:8px 6px;max-height:none}html.tab #proj.xo #pdesc{left:0;right:150px;padding:8px 18px}@media(max-width:900px){html.tab #pdesc{right:150px}}
+html.tab #pdesc{padding-top:26px!important;padding-bottom:12px}html.tab #proj.xo #pdesc{padding-top:26px!important}
+html.tab{--ts:1.22}
 </style>
 </head>
 <body>
@@ -367,7 +370,7 @@ function habille(s){
  return SVGDEFS+s}
 
 function fr(x,d){return Number(x).toFixed(d==null?0:d).replace('.',',')}
-function T(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'"'+(o.c?' class="'+o.c+'"':'')+' style="'+(o.s?'font-size:'+o.s+'px;':'')+(o.f?'fill:'+o.f+';':'')+(o.b?'font-weight:700;':'')+'">'+t+'</text>'}
+function T(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'"'+(o.c?' class="'+o.c+'"':'')+' style="'+(o.s?'font-size:calc('+o.s+'px*var(--ts,1));':'')+(o.f?'fill:'+o.f+';':'')+(o.b?'font-weight:700;':'')+'">'+t+'</text>'}
 function R(x,y,w,h,f,s,r,sw){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+(r||0)+'" style="fill:'+(f||'none')+';stroke:'+(s||'none')+';stroke-width:'+(sw||1.5)+'"/>'}
 function C(x,y,r,f,s,sw){return '<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(0,r)+'" style="fill:'+(f||'none')+';stroke:'+(s||'none')+';stroke-width:'+(sw||1.5)+'"/>'}
 function L(x1,y1,x2,y2,s,w,dash){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:'+(s||'var(--tp)')+';stroke-width:'+(w||2)+';stroke-linecap:round'+(dash?';stroke-dasharray:'+dash:'')+'"/>'}
@@ -852,7 +855,7 @@ chap(8,'Isométries','Reconnaître et construire des images par translation, rot
 var GX=340,GY=190,GS=26;
 function gx(x){return GX+x*GS}function gy(y){return GY-y*GS}
 var T0=[[-4,1],[-2,1],[-3,3]];
-function halo(x,y,txt,col,sz){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font:700 '+(sz||17)+'px system-ui,sans-serif;fill:'+col+';stroke:var(--bg,#fff);stroke-width:5px;paint-order:stroke;stroke-linejoin:round">'+txt+'</text>'}
+function halo(x,y,txt,col,sz){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font:700 calc('+(sz||17)+'px*var(--ts,1)) system-ui,sans-serif;fill:'+col+';stroke:var(--bg,#fff);stroke-width:5px;paint-order:stroke;stroke-linejoin:round">'+txt+'</text>'}
 function grille(){var s='',i;
  for(i=-12;i<=12;i++)s+=L(gx(i),gy(-6),gx(i),gy(6),'rgba(120,120,120,.13)',1);
  for(i=-6;i<=6;i++)s+=L(gx(-12),gy(i),gx(12),gy(i),'rgba(120,120,120,.13)',1);
