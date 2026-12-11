@@ -1356,8 +1356,8 @@ function seen(){try{return JSON.parse(localStorage.getItem(PFX+'-seen')||'{}')}c
 function mark(id){if(!id)return;var s=seen();if(!s[id]){s[id]=1;try{localStorage.setItem(PFX+'-seen',JSON.stringify(s))}catch(e){}}}
 function curHash(){return decodeURIComponent((location.hash||'').replace(/^#/,''))}
 function isAct(id){return ACT.some(function(a){return a.id===id})||EXO.some(function(a){return a.id===id})}
-var ICO=[[/état|changement d/,'🧊'],[/masse volumique|densité/,'⚖️'],[/solub|mélange|dissol/,'🥄'],[/conductiv|thermique|chaleur|température/,'🌡️'],[/\bson\b|sonore|acoust/,'🔊'],[/dispersion|couleur|spectre/,'🌈'],[/lumi|réflexion|optique|miroir|ombre/,'💡'],[/puissance|énergie|conversion/,'🔋'],[/circuit|intensit|tension|résistance|dipôle|ohm|électri/,'🔌'],[/pile|électrolyse/,'⚡'],[/aimant|magn|induction/,'🧲'],[/gravit|pesanteur|poids/,'🌍'],[/archim|poussée|flott/,'🚢'],[/pression|fluide|gaz/,'🫧'],[/mouvement|vitesse|trajectoire/,'🏃'],[/\bforces?\b|mécanique/,'🏋️'],[/signal|transmission|information/,'📡'],[/oxydo|réaction|transformation|acide|basique|\bph\b/,'🧪'],[/\bions?\b|atome|molécule|structure/,'⚛️']];
-function icon(t){t=t.toLowerCase();for(var i=0;i<ICO.length;i++)if(ICO[i][0].test(t))return ICO[i][1];return '🔬'}
+var ICO=[[/nombres négatifs/,'🌡️'],[/addition et soustraction/,'➕'],[/multiplication et division/,'✖️'],[/opérations sur les expressions/,'🧮'],[/expressions littérales/,'🔤'],[/équation/,'⚖️'],[/géométrie plane/,'📐'],[/isométrie/,'🪞'],[/solides/,'🧊'],[/plans et droites/,'📏'],[/volumes/,'📦'],[/fonction/,'📈'],[/statistique|probabilité/,'📊']];
+function icon(t){t=t.toLowerCase();for(var i=0;i<ICO.length;i++)if(ICO[i][0].test(t))return ICO[i][1];return '➗'}
 function qdone(n){try{return !!localStorage.getItem(PFX+'-q2-'+n)}catch(e){return false}}
 function bar(p){return '<span class="hbar"><i style="width:'+Math.round(p*100)+'%"></i></span>'}
 function decoHome(){var h=$('home');if(!h||h.style.display==='none')return;var sn=seen(),totA=ACT.length,doneA=ACT.filter(function(a){return sn[a.id]}).length,qd=CH.filter(function(c){return qdone(c.n)}).length;
