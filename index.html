@@ -446,6 +446,8 @@ function bal(x,y,l,r,o){o=o||{};var d=cl(l-r,-6,6),ang=d*2.3*Math.PI/180,w=125,c
  [[xl,yl,o.ll],[xr,yr,o.rl]].forEach(function(p){s+=L(p[0],p[1],p[0]-42,p[1]+55,GRIS,1.5)+L(p[0],p[1],p[0]+42,p[1]+55,GRIS,1.5)+PA('M'+(p[0]-50)+' '+(p[1]+55)+'H'+(p[0]+50)+'Q'+(p[0]+44)+' '+(p[1]+74)+' '+p[0]+' '+(p[1]+74)+'Q'+(p[0]-44)+' '+(p[1]+74)+' '+(p[0]-50)+' '+(p[1]+55)+'Z','#b4b2a9',2,'var(--bn)')+T(p[0],p[1]+46,p[2]||'',{s:15,b:1,f:'var(--ta)'})});
  return s}
 
+function snapIn(V,k,v){V[k]=v;var el=document.getElementById('in_'+k);if(el)el.value=v;var s=document.getElementById('iv_'+k);if(s)s.textContent=String(v).replace('.',',')}
+
 /* helper: activité « pas à pas » pilotée par une fonction qui renvoie les lignes de calcul */
 function MAs(ch,n,page,title,desc,inp,txt,fn,o){o=o||{};var K=o.n||4;
  MAj(ch,n,page,title,desc,inp.concat([stp('e',K,K)]),txt,function(S,V,t){var r=fn(S,V,t),e=+V.e,l=r.l;if(r.svg)return r;
@@ -472,13 +474,13 @@ MAj(1,1,6,'Identifier les nombres inférieurs à 0','Un nombre négatif est inf�
   return{svg:s,m:[['Nombre',sgn0(v)],['Signe',v>0?'positif':v<0?'négatif':'ni l’un ni l’autre (0)'],['Comparaison à 0',v>0?N(v)+' > 0':v<0?N(v)+' < 0':'0 = 0']],st:v<0?['Nombre inférieur à 0 : c’est un nombre négatif.','info']:v>0?['Nombre supérieur à 0 : c’est un nombre positif.','info']:['0 est à la fois positif et négatif.','warn']}});
 
 MAj(1,2,8,'Représenter sur une droite graduée','Chaque nombre positif ou négatif est repéré par un point de la droite graduée ; son abscisse est ce nombre.',
- [sel('f','Écriture',[['e','Entier'],['d','Décimal'],['q','Fraction (quarts)']]),sl('x','Nombre',-6,6,-2.5,0.25),tg('op','Montrer l’opposé')],
+ [sel('f','Écriture',[['e','Entier'],['d','Décimal'],['q','Fraction (quarts)']],'d'),sl('x','Nombre',-6,6,-2.5,0.25),tg('op','Montrer l’opposé')],
  'Sur une droite graduée, les nombres positifs sont à droite de 0 et les nombres négatifs à gauche. § Choisir l’écriture du nombre.|Placer le point A sur la droite avec le curseur.|Lire l’abscisse de A et sa distance à l’origine 0. § Placer −3 ; +2,5 ; −1/2 sur une droite graduée. § Écrire l’abscisse d’un point situé à 4 unités à gauche de 0. § Binôme : −3, +2,5 et −1/2 se placent à 3 unités, 2,5 unités à droite et une demi-unité à gauche de 0.\nSeul : −4. § Positifs à droite de 0, négatifs à gauche.|L’abscisse d’un point est le nombre qui le repère.|Deux nombres opposés sont symétriques par rapport à 0.',
- function(S,V,t){var x=+V.x;if(V.f==='e')x=Math.round(x);else if(V.f==='d')x=Math.round(x*2)/2;var d=nl(-6,6,190,{x0:50,x1:630}),px=d.px,s=d.svg,tx=V.f==='q'?FR(Math.round(x*4),4):N(x);
+ function(S,V,t){var x=+V.x;var d=nl(-6,6,190,{x0:50,x1:630}),px=d.px,s=d.svg,tx=V.f==='q'?FR(Math.round(x*4),4):N(x);
   s+=saut(px(0),px(x),150,'#b87a10','',true)+pt(px(x),190,'A',ORANGE)+T(px(x),90,'A('+tx+')',{s:22,b:1,f:'#b87a10'});
   if(V.op)s+=pt(px(-x),190,'A′',EAU,28)+T(px(-x),130,'A′('+(V.f==='q'?FR(-Math.round(x*4),4):N(-x))+')',{s:18,b:1,f:EAU});
   s+=T(340,280,x>0?'À droite de 0 : abscisse positive':x<0?'À gauche de 0 : abscisse négative':'A est l’origine O',{s:17,b:1});
-  return{svg:s,m:[['Abscisse de A',tx],['Côté de 0',x>0?'droite':x<0?'gauche':'origine'],['Distance à 0',N(Math.abs(x))+' unité'+(Math.abs(x)>1?'s':'')],['Opposé',V.op?(V.f==='q'?FR(-Math.round(x*4),4):N(-x)):'—']],st:['L’abscisse de A est '+tx+'.','ok']}});
+  return{svg:s,m:[['Abscisse de A',tx],['Côté de 0',x>0?'droite':x<0?'gauche':'origine'],['Distance à 0',N(Math.abs(x))+' unité'+(Math.abs(x)>1?'s':'')],['Opposé',V.op?(V.f==='q'?FR(-Math.round(x*4),4):N(-x)):'—']],st:['L’abscisse de A est '+tx+'.','ok']}},{change:function(S,V,k){if(V.f==='e')snapIn(V,'x',Math.round(+V.x))}});
 
 MAj(1,3,10,'Reconnaître la valeur absolue d’un nombre','La valeur absolue d’un nombre est sa distance à 0 : elle est toujours positive ; on la note |x|.',
  [sl('x','Nombre x',-9,9,-5,0.5),tg('op','Montrer l’opposé'),tg('c','Masquer la réponse')],
@@ -582,10 +584,10 @@ MAj(2,8,28,'Résoudre un problème avec décimaux et fractions','Les mêmes règ
  [sel('m','Situation',[['d','Compte en DH (décimaux)'],['f','Hauteur d’eau (quarts de mètre)']]),sl('d','Départ',-20,20,-12.5,0.25),sl('v1','Variation 1',-20,20,30.75,0.25),sl('v2','Variation 2',-20,20,-8.25,0.25),tg('c','Masquer le résultat')],
  'Les décimaux et les fractions suivent les mêmes règles que les entiers. § Écrire chaque donnée avec son signe.|Additionner les variations.|Interpréter le résultat. § Solde −12,5 DH ; dépôt 30,75 DH ; retrait 8,25 DH. § Un plongeur est à −3/4 m, il remonte de 1/4 m puis descend de 1/2 m. § Binôme : −12,5 + 30,75 − 8,25 = 10 DH.\nSeul : −3/4 + 1/4 − 2/4 = −4/4 = −1 m. § On additionne les nombres avec leur signe.|Avec des fractions, même dénominateur.|On donne le résultat avec l’unité.',
  function(S,V,t){var d=+V.d,a=+V.v1,b=+V.v2,r,u,s;if(V.m==='d'){u='DH';r=d+a+b;s=T(340,70,'Solde de départ : '+N(d)+' DH',{s:18,b:1})+T(340,104,'Opération 1 : '+SG(a)+' DH ; opération 2 : '+SG(b)+' DH',{s:16})}
-  else{u='m';var q=Math.round(d*4)/4;d=Math.round(d);a=Math.round(a);b=Math.round(b);r=(d+a+b)/4;s=T(340,70,'Hauteur de départ : '+FR(d,4)+' m',{s:18,b:1})+T(340,104,'Variation 1 : '+(a<0?'−':'+')+FR(Math.abs(a),4)+' m ; variation 2 : '+(b<0?'−':'+')+FR(Math.abs(b),4)+' m',{s:16});if(V.m==='f'){}}
+  else{u='m';r=(d+a+b)/4;s=T(340,70,'Hauteur de départ : '+FR(d,4)+' m',{s:18,b:1})+T(340,104,'Variation 1 : '+(a<0?'−':'+')+FR(Math.abs(a),4)+' m ; variation 2 : '+(b<0?'−':'+')+FR(Math.abs(b),4)+' m',{s:16});if(V.m==='f'){}}
   var shown=V.m==='f'?FR(d+a+b,4):N(r);
   s+=T(340,170,V.c?'Résultat : ?':'Résultat : '+shown+' '+u,{s:26,b:1,f:'var(--ta)'})+T(340,215,V.c?'':(V.m==='f'?'('+d+' '+(a<0?'− '+(-a):'+ '+a)+' '+(b<0?'− '+(-b):'+ '+b)+') quarts = '+(d+a+b)+'/4':N(d)+' '+(a<0?'− '+N(-a):'+ '+N(a))+' '+(b<0?'− '+N(-b):'+ '+N(b))),{s:16,f:'var(--ts)'});
-  return{svg:s,m:[['Résultat',V.c?'?':shown+' '+u]],st:['La somme des variations donne l’évolution totale.','info']}});
+  return{svg:s,m:[['Résultat',V.c?'?':shown+' '+u]],st:['La somme des variations donne l’évolution totale.','info']}},{change:function(S,V,k){if(V.m==='f')['d','v1','v2'].forEach(function(q){snapIn(V,q,Math.round(+V[q]))})}});
 
 exoSet(2,'cons',[
  {t:'Addition avec valeurs absolues',q:'Calculer (−8) + (−11).',num:{ans:-19},steps:['Même signe : on additionne 8 + 11 = 19.','On garde le signe « − ».'],rep:'−19'},
