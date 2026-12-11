@@ -848,10 +848,12 @@ MAj(7,12,28,'Longueur d’un arc de cercle','La longueur d’un arc d’angle α
  function(S,V){var r=+V.r,a=+V.a,R2=r*28,cx=340,cy=190,p=rad(a,cx,cy,R2),s=C(cx,cy,R2,'none',GRIS,1.5)+PA('M'+(cx+R2)+' '+cy+'A'+R2+' '+R2+' 0 '+(a>180?1:0)+' 0 '+p[0]+' '+p[1],ROUGE,5)+L(cx,cy,cx+R2,cy,ENC,2)+L(cx,cy,p[0],p[1],ENC,2)+pL(cx,cy,'O'),Lg=a/360*2*Math.PI*r;
   return{svg:s,m:[['Périmètre du cercle',N(Math.round(2*Math.PI*r*100)/100)+' cm'],['Arc',N(Math.round(Lg*100)/100)+' cm']],st:['L = '+a+'/360 × 2π × '+N(r)+' ≈ '+N(Math.round(Lg*100)/100)+' cm.','ok']}});
 MAj(7,13,30,'Problèmes de géométrie plane','On combine périmètre, aire et angles : on fait un schéma puis on applique les formules.',
- [sl('l','Côté du carré (cm)',2,10,6,1),sl('p','Taux de la partie ombrée (quart de disque)',1,1,1,1)],
+ [sl('l','Côté du carré (cm)',2,10,6,1),sl('p','Taux de la partie ombrée (quart de disque)',0,100,100,5,' %')],
  'Schéma, formule, calcul, phrase. § Un carré de côté 6 cm contient un quart de disque de rayon 6 cm.|Aire du carré.|Aire du quart de disque.|Aire de la partie restante. § Calculer l’aire restante. § Refaire avec un côté de 10 cm. § Binôme : 36 − 9π ≈ 7,73 cm².\nSeul : 100 − 25π ≈ 21,46 cm². § On soustrait les aires.',
- function(S,V){var c=+V.l,k=c*30,s=R(240,60,k,k,'rgba(239,159,39,.25)',ENC,2)+PA('M240 '+(60+k)+'L240 60A'+k+' '+k+' 0 0 1 '+(240+k)+' '+(60+k)+'z',ENC,2,'rgba(55,138,221,.35)'),Ac=c*c,Aq=Math.PI*c*c/4;
-  return{svg:s,m:[['Aire du carré',N(Ac)+' cm²'],['Quart de disque',N(Math.round(Aq*100)/100)+' cm²'],['Reste',N(Math.round((Ac-Aq)*100)/100)+' cm²']],st:['Reste = '+N(Ac)+' − '+N(Math.round(Aq*100)/100)+' cm².','ok']}});
+ function(S,V){var c=+V.l,t=+V.p,k=c*30,y=60+k,g=t*0.9*D2R,Ac=c*c,Aq=Math.PI*c*c/4,Ao=Aq*t/100,ar=function(v){return N(Math.round(v*100)/100)},
+  s=R(240,60,k,k,'rgba(239,159,39,.25)',ENC,2)+PA('M240 '+y+'L240 60A'+k+' '+k+' 0 0 1 '+(240+k)+' '+y+'z',ENC,2);
+  if(t>0)s+=PA('M240 '+y+'L240 60A'+k+' '+k+' 0 0 1 '+(240+k*Math.sin(g))+' '+(y-k*Math.cos(g))+'z',ENC,2,'rgba(55,138,221,.35)');
+  return{svg:s,m:[['Aire du carré',N(Ac)+' cm²'],['Quart de disque',ar(Aq)+' cm²'],['Partie ombrée ('+t+' %)',ar(Ao)+' cm²'],['Reste',ar(Ac-Ao)+' cm²']],st:['Reste = '+N(Ac)+' − '+ar(Ao)+' = '+ar(Ac-Ao)+' cm².','ok']}});
 exoSet(7,'cons',[{t:'Diamètre',q:'Un cercle a un rayon de 3,5 cm. Quel est son diamètre (cm) ?',num:{ans:7},steps:['d = 2 × r = 7.'],rep:'7 cm'},{t:'Somme des angles',q:'Somme des angles d’un hexagone (°) ?',num:{ans:720},steps:['(6 − 2) × 180 = 720.'],rep:'720°'},{t:'Angle inscrit',q:'L’angle au centre vaut 80°. L’angle inscrit (°) ?',num:{ans:40},steps:['80 ÷ 2 = 40.'],rep:'40°'}]);
 exoSet(7,'defi',[{t:'Bissectrice',q:'La bissectrice d’un angle de 130° partage l’angle en deux angles de (°) :',num:{ans:65},steps:['130 ÷ 2 = 65.'],rep:'65°'},{t:'Secteur',q:'Aire (cm²) d’un quart de disque de rayon 4 cm ? (arrondir à l’unité)',num:{ans:13,tol:1},steps:['π × 16 ÷ 4 ≈ 12,57.'],rep:'≈ 12,57 cm²'}]);
 quiz(7,[['Un segment a :','2 extrémités','1 extrémité','aucune extrémité','3 extrémités','[AB] est limité par A et B.'],['Un angle de 120° est :','obtus','aigu','droit','plat','Entre 90° et 180°.'],['Somme des angles d’un triangle :','180°','360°','90°','270°','Propriété du triangle.'],['La médiatrice d’un segment est :','perpendiculaire en son milieu','parallèle','confondue avec lui','une demi-droite','Définition.'],['La bissectrice d’un angle de 70° forme :','35° et 35°','70° et 70°','20° et 50°','90°','Moitié.'],['Diamètre = ','2 × rayon','rayon','π × rayon','rayon ÷ 2','d = 2r.'],['L’angle au centre vaut … l’angle inscrit :','le double de','la moitié de','le triple de','autant que','Propriété.'],['Longueur d’un cercle de rayon r :','2πr','πr²','πr','4πr','Périmètre.']]);
@@ -912,8 +914,9 @@ function dsh(d){return '<path d="'+d+'" style="fill:none;stroke:'+ENC+';stroke-w
 function pyrSq(x,y,w,hg){var dx=w*.5,dy=w*.3,A=[x,y],B=[x+w,y],C=[x+w+dx,y-dy],D=[x+dx,y-dy],S=[x+w/2+dx/2,y-dy/2-hg];
  return PA('M'+A+'L'+B+'L'+C+'L'+D+'z',ENC,0,F2)+dsh('M'+A+'L'+D+'L'+C+'M'+D+'L'+S)+PA('M'+B+'L'+C+'L'+S+'z',ENC,2.2,F3)+PA('M'+A+'L'+B+'L'+S+'z',ENC,2.5,F1)}
 function prismT(x,y,w,t,dx,dy){var A=[x,y],B=[x+w,y],C=[x+w/2,y-t],A2=[x+dx,y-dy],B2=[x+w+dx,y-dy],C2=[x+w/2+dx,y-t-dy];
- return dsh('M'+A2+'L'+B2)+PA('M'+A+'L'+C+'L'+C2+'L'+A2+'z',ENC,2.2,F2)+PA('M'+B+'L'+B2+'L'+C2+'L'+C+'z',ENC,2.2,F3)+PA('M'+A+'L'+B+'L'+C+'z',ENC,2.5,F1)}
+ return PA('M'+C+'L'+C2+'L'+B2+'L'+B+'z',ENC,2.2,F3)+PA('M'+A+'L'+B+'L'+C+'z',ENC,2.5,F1)+dsh('M'+A+'L'+A2+'L'+B2+'M'+A2+'L'+C2)}
 function pavé(x,y,w,h,d,lab){var ox=d*.55,oy=d*.55,s=PA('M'+x+' '+y+'l'+ox+' '+(-oy)+'h'+w+'l'+(-ox)+' '+oy+'z',ENC,2,F1)+PA('M'+(x+w)+' '+y+'l'+ox+' '+(-oy)+'v'+h+'l'+(-ox)+' '+oy+'z',ENC,2,F3)+R(x,y,w,h,F2,ENC,0,2.5);
+  s+=dsh('M'+x+' '+(y+h)+'l'+ox+' '+(-oy)+'h'+w+'M'+(x+ox)+' '+(y+h-oy)+'v'+(-h));
  if(lab)s+=[['A',x,y+h],['B',x+w,y+h],['C',x+w,y],['D',x,y],['E',x+ox,y+h-oy],['F',x+w+ox,y+h-oy],['G',x+w+ox,y-oy],['H',x+ox,y-oy]].map(function(p){return T(p[1]+(p[0]>'D'?10:-12),p[2]+(p[0]<'E'?16:-4),p[0],{s:13,b:1})}).join('');return s}
 MAj(9,1,58,'Les solides usuels','Prisme, pyramide, cylindre, cône, sphère : on les reconnaît à leurs faces et à leur base.',
  [sel('s','Solide',[['c','Cube'],['p','Pavé droit'],['pr','Prisme droit'],['py','Pyramide'],['cy','Cylindre'],['co','Cône'],['sp','Sphère']],'p')],
@@ -922,8 +925,8 @@ MAj(9,1,58,'Les solides usuels','Prisme, pyramide, cylindre, cône, sphère : on
   if(k==='c')s=pavé(240,160,120,120,120);else if(k==='p')s=pavé(200,170,180,100,120);
   else if(k==='pr')s=prismT(210,270,150,110,110,60);
   else if(k==='py')s=pyrSq(210,280,180,170);
-  else if(k==='cy')s=PA('M240 100v160a100 28 0 0 0 200 0v-160',ENC,2.5,F1)+C(340,100,0,'none')+'<ellipse cx="340" cy="100" rx="100" ry="28" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>';
-  else if(k==='co')s=PA('M340 70L240 260a100 28 0 0 0 200 0z',ENC,2.5,F1)+'<ellipse cx="340" cy="260" rx="100" ry="28" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>';
+  else if(k==='cy')s=PA('M240 100v160a100 28 0 0 0 200 0v-160',ENC,2.5,F1)+C(340,100,0,'none')+'<ellipse cx="340" cy="100" rx="100" ry="28" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>'+dsh('M240 260a100 28 0 0 1 200 0');
+  else if(k==='co')s=PA('M340 70L240 260a100 28 0 0 0 200 0z',ENC,2.5,F1)+'<ellipse cx="340" cy="260" rx="100" ry="28" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>'+dsh('M240 260a100 28 0 0 1 200 0');
   else s=C(340,190,110,F1,ENC,2.5)+'<ellipse cx="340" cy="190" rx="110" ry="30" style="fill:none;stroke:'+GRIS+';stroke-width:1.5;stroke-dasharray:6 4"/>';
   var fi={c:[6,12,8],p:[6,12,8],pr:[5,9,6],py:[5,8,5]}[k];s+=T(340,340,nm.charAt(0).toUpperCase()+nm.slice(1),{s:20,b:1,f:'var(--ta)'});
   return{svg:s,m:[['Solide',nm],['Type',poly?'polyèdre':'solide à face courbe'],['Faces',fi?fi[0]:k==='cy'?'2 bases + face latérale':k==='co'?'1 base + face latérale':'1 surface'],['Arêtes',fi?fi[1]:'—'],['Sommets',fi?fi[2]:k==='co'?'1':'—']],st:['Un '+nm+' est '+(poly?'un polyèdre.':'un solide à surface courbe.'),'ok']}});
@@ -932,10 +935,13 @@ MAj(9,2,60,'Prisme et pyramide : faces, arêtes, sommets','Pour une base à n c�
  'On compte à partir de la base. § Choisir la base.|Compter les faces.|Compter les arêtes et sommets. § Prisme à base pentagonale. § Pyramide à base hexagonale. § Binôme : 7 faces, 15 arêtes, 10 sommets.\nSeul : 7 faces, 12 arêtes, 7 sommets. § Euler : F + S − A = 2.',
  function(S,V){var n=+V.n,p=V.t==='pr',F=p?n+2:n+1,A=p?3*n:2*n,Sm=p?2*n:n+1,s='',i,r=70,cx=340,cy=230;
   var pts=[];for(i=0;i<n;i++){var a=90+i*360/n;pts.push([cx+r*Math.cos(a*D2R),cy-r*.35*Math.sin(a*D2R)+60])}
-  s+=PA('M'+pts.map(function(q){return q[0]+' '+q[1]}).join('L')+'z',ENC,2.5,F1);
-  if(p){var top=pts.map(function(q){return [q[0],q[1]-130]});s+=PA('M'+top.map(function(q){return q[0]+' '+q[1]}).join('L')+'z',ENC,2.5,F3);pts.forEach(function(q,k){s+=L(q[0],q[1],top[k][0],top[k][1],ENC,2)})}
-  else pts.forEach(function(q){s+=L(q[0],q[1],cx,50,ENC,2)});
-  return{svg:s,m:[['Faces',F],['Arêtes',A],['Sommets',Sm],['F + S − A',F+Sm-A]],st:['Formule d’Euler : '+F+' + '+Sm+' − '+A+' = '+(F+Sm-A)+'.','ok']}});
+  var top=pts.map(function(q){return p?[q[0],q[1]-130]:[cx,50]}),
+    cache=pts.map(function(q,k){var r2=pts[(k+1)%n],T2=top[k];return (r2[0]-q[0])*(T2[1]-q[1])-(r2[1]-q[1])*(T2[0]-q[0])>1e-6}),
+    ar=function(a,b,h){return h?dsh('M'+a+'L'+b):L(a[0],a[1],b[0],b[1],ENC,2.2)};
+   s+=PA('M'+pts.join('L')+'z','none',0,F1);
+   if(p)s+=PA('M'+top.join('L')+'z',ENC,2.5,F3);
+   pts.forEach(function(q,k){s+=ar(q,pts[(k+1)%n],cache[k])+ar(q,top[k],cache[k]&&cache[(k+n-1)%n])});
+   return{svg:s,m:[['Faces',F],['Arêtes',A],['Sommets',Sm],['F + S − A',F+Sm-A]],st:['Formule d’Euler : '+F+' + '+Sm+' − '+A+' = '+(F+Sm-A)+'.','ok']}});
 MAj(9,3,62,'Patrons de solides','Un patron est le solide « déplié » : il permet de le construire et de calculer son aire.',
  [sel('s','Solide',[['c','Cube'],['p','Pavé droit'],['cy','Cylindre']],'c'),sl('a','Dimension a (cm)',1,6,3,1)],
  'On déplie les faces. § Choisir un solide.|Compter les faces du patron.|Calculer l’aire. § Patron d’un cube de 3 cm. § Aire de ce patron. § Binôme : 6 carrés, 54 cm².\nSeul : pavé 3×2×4. § Aire = somme des aires des faces.',
@@ -991,14 +997,14 @@ MAj(11,1,76,'Aire et volume du pavé et du cube','Volume du pavé : L × l × h 
 MAj(11,2,78,'Aire et volume du prisme droit et du cylindre','Volume = aire de la base × hauteur. Cylindre : V = πr²h ; aire latérale 2πrh.',
  [sel('s','Solide',[['p','Prisme (base triangle)'],['c','Cylindre']],'c'),sl('r','Rayon (cylindre) ou demi-base (prisme) (cm)',1,6,3,1),sl('h','Hauteur du solide (cm)',1,10,5,1),vi(sl('t','Hauteur du triangle de base (cm)',1,8,4,1),function(V){return V.s==='p'})],
  'Volume = aire de base × hauteur. § Calculer l’aire de la base.|Multiplier par la hauteur.|Ajouter les aires pour l’aire totale. § Cylindre r = 3, h = 5. § Prisme à base triangulaire b = 6, t = 4, h = 5. § Binôme : V = 45π ≈ 141,37 cm³.\nSeul : V = 12 × 5 = 60 cm³. § V = Abase × h.',
- function(S,V){var r=+V.r,h=+V.h,t=+V.t,Vv,A,s;if(V.s==='c'){Vv=Math.PI*r*r*h;A=2*Math.PI*r*h+2*Math.PI*r*r;s=PA('M'+(340-r*18)+' 100v'+h*16+'a'+r*18+' '+r*7+' 0 0 0 '+r*36+' 0v'+(-h*16),ENC,2.5,F1)+'<ellipse cx="340" cy="100" rx="'+r*18+'" ry="'+r*7+'" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>'}
+ function(S,V){var r=+V.r,h=+V.h,t=+V.t,Vv,A,s;if(V.s==='c'){Vv=Math.PI*r*r*h;A=2*Math.PI*r*h+2*Math.PI*r*r;s=PA('M'+(340-r*18)+' 100v'+h*16+'a'+r*18+' '+r*7+' 0 0 0 '+r*36+' 0v'+(-h*16),ENC,2.5,F1)+'<ellipse cx="340" cy="100" rx="'+r*18+'" ry="'+r*7+'" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>'+dsh('M'+(340-r*18)+' '+(100+h*16)+'a'+r*18+' '+r*7+' 0 0 1 '+r*36+' 0')}
   else{var b=2*r;Vv=b*t/2*h;A=b*t+h*(b+t+Math.hypot(b/2,t));s=prismT(200,280,b*18,t*18,h*9,h*5)}
   return{svg:s,m:[['Volume',N(rd(Vv))+' cm³'],['Aire totale',N(rd(A))+' cm²']],st:['V = aire de la base × hauteur.','ok']}});
 MAj(11,3,80,'Pyramide et cône','Volume = (aire de la base × hauteur) ÷ 3.',
  [sel('s','Solide',[['p','Pyramide base carrée'],['c','Cône']],'p'),sl('b','Côté de la base ou rayon (cm)',1,8,6,1),sl('h','Hauteur (cm)',1,10,4,1)],
  'Un tiers du prisme ou du cylindre de même base et même hauteur. § Aire de la base.|Multiplier par la hauteur.|Diviser par 3. § Pyramide : base 6, h = 4. § Cône : r = 3, h = 5. § Binôme : V = 48 cm³ ; V = 15π ≈ 47,12 cm³.\nSeul : 3 pyramides = 1 prisme. § V = A × h ÷ 3.',
  function(S,V){var b=+V.b,h=+V.h,Vv,s;if(V.s==='p'){Vv=b*b*h/3;s=pyrSq(180,300,b*22,h*24)}
-  else{Vv=Math.PI*b*b*h/3;s=PA('M340 '+(280-h*22)+'L'+(340-b*18)+' 280a'+b*18+' '+b*6+' 0 0 0 '+b*36+' 0z',ENC,2.5,F1)}
+  else{Vv=Math.PI*b*b*h/3;s=PA('M340 '+(280-h*22)+'L'+(340-b*18)+' 280a'+b*18+' '+b*6+' 0 0 0 '+b*36+' 0z',ENC,2.5,F1)+dsh('M'+(340-b*18)+' 280a'+b*18+' '+b*6+' 0 0 1 '+b*36+' 0')}
   return{svg:s,m:[['Volume',N(rd(Vv))+' cm³'],['Même base et hauteur, prisme/cylindre',N(rd(3*Vv))+' cm³']],st:['V = A × h ÷ 3 = '+N(rd(Vv))+' cm³.','ok']}});
 MAj(11,4,82,'La sphère et la boule','Aire de la sphère : 4πr² ; volume de la boule : 4/3 πr³.',
  [sl('r','Rayon r (cm)',1,8,3,1)],
