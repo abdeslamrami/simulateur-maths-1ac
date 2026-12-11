@@ -448,6 +448,8 @@ function bal(x,y,l,r,o){o=o||{};var d=cl(l-r,-6,6),ang=d*2.3*Math.PI/180,w=125,c
 
 function snapIn(V,k,v){V[k]=v;var el=document.getElementById('in_'+k);if(el)el.value=v;var s=document.getElementById('iv_'+k);if(s)s.textContent=String(v).replace('.',',')}
 
+function vi(o,f){o.vis=f;return o}
+
 /* helper: activité « pas à pas » pilotée par une fonction qui renvoie les lignes de calcul */
 function MAs(ch,n,page,title,desc,inp,txt,fn,o){o=o||{};var K=o.n||4;
  MAj(ch,n,page,title,desc,inp.concat([stp('e',K,K)]),txt,function(S,V,t){var r=fn(S,V,t),e=+V.e,l=r.l;if(r.svg)return r;
@@ -478,7 +480,7 @@ MAj(1,2,8,'Représenter sur une droite graduée','Chaque nombre positif ou néga
  'Sur une droite graduée, les nombres positifs sont à droite de 0 et les nombres négatifs à gauche. § Choisir l’écriture du nombre.|Placer le point A sur la droite avec le curseur.|Lire l’abscisse de A et sa distance à l’origine 0. § Placer −3 ; +2,5 ; −1/2 sur une droite graduée. § Écrire l’abscisse d’un point situé à 4 unités à gauche de 0. § Binôme : −3, +2,5 et −1/2 se placent à 3 unités, 2,5 unités à droite et une demi-unité à gauche de 0.\nSeul : −4. § Positifs à droite de 0, négatifs à gauche.|L’abscisse d’un point est le nombre qui le repère.|Deux nombres opposés sont symétriques par rapport à 0.',
  function(S,V,t){var x=+V.x;var d=nl(-6,6,190,{x0:50,x1:630}),px=d.px,s=d.svg,tx=V.f==='q'?FR(Math.round(x*4),4):N(x);
   s+=saut(px(0),px(x),150,'#b87a10','',true)+pt(px(x),190,'A',ORANGE)+T(px(x),90,'A('+tx+')',{s:22,b:1,f:'#b87a10'});
-  if(V.op)s+=pt(px(-x),190,'A′',EAU,28)+T(px(-x),130,'A′('+(V.f==='q'?FR(-Math.round(x*4),4):N(-x))+')',{s:18,b:1,f:EAU});
+  if(V.op)s+=pt(px(-x),190,'A′',EAU)+T(px(-x),130,'A′('+(V.f==='q'?FR(-Math.round(x*4),4):N(-x))+')',{s:18,b:1,f:EAU});
   s+=T(340,280,x>0?'À droite de 0 : abscisse positive':x<0?'À gauche de 0 : abscisse négative':'A est l’origine O',{s:17,b:1});
   return{svg:s,m:[['Abscisse de A',tx],['Côté de 0',x>0?'droite':x<0?'gauche':'origine'],['Distance à 0',N(Math.abs(x))+' unité'+(Math.abs(x)>1?'s':'')],['Opposé',V.op?(V.f==='q'?FR(-Math.round(x*4),4):N(-x)):'—']],st:['L’abscisse de A est '+tx+'.','ok']}},{change:function(S,V,k){if(V.f==='e')snapIn(V,'x',Math.round(+V.x))}});
 
@@ -487,7 +489,7 @@ MAj(1,3,10,'Reconnaître la valeur absolue d’un nombre','La valeur absolue d�
  'La valeur absolue de x, notée |x|, est la distance entre x et 0 sur la droite graduée. § Placer le point d’abscisse x.|Mesurer la distance jusqu’à 0.|Écrire |x| et comparer avec |−x|. § Calculer |−7| ; |+4| ; |0|. § Calculer |−2,5| et |+2,5| : que remarque-t-on ? § Binôme : |−7| = 7 ; |+4| = 4 ; |0| = 0.\nSeul : |−2,5| = |+2,5| = 2,5 : deux nombres opposés ont la même valeur absolue. § La valeur absolue est une distance : elle est positive ou nulle.|Deux nombres opposés ont la même valeur absolue.|Pour un nombre sans son signe, on obtient sa valeur absolue.',
  function(S,V,t){var x=+V.x,d=nl(-9,9,200,{x0:50,x1:630}),px=d.px,s=d.svg,a=Math.abs(x);
   s+=L(px(0),150,px(x),150,'#b87a10',4)+L(px(0),140,px(0),160,'#b87a10',3)+L(px(x),140,px(x),160,'#b87a10',3)+T((px(0)+px(x))/2,132,V.c?'distance = ?':'distance = '+N(a),{s:17,b:1,f:'#b87a10'})+pt(px(x),200,'A',ORANGE)+pt(px(0),200,'O',GRIS);
-  if(V.op&&x!==0)s+=pt(px(-x),200,'A′',EAU,30)+L(px(0),235,px(-x),235,EAU,3);
+  if(V.op&&x!==0)s+=pt(px(-x),200,'A′',EAU)+L(px(0),235,px(-x),235,EAU,3);
   s+=T(340,290,V.c?'|'+N(x)+'| = ?':'|'+N(x)+'| = '+N(a),{s:26,b:1,f:'var(--ta)'});
   return{svg:s,m:[['Nombre x',N(x)],['Valeur absolue |x|',V.c?'?':N(a)],['Opposé −x',N(-x)],['|−x|',V.c?'?':N(a)]],st:V.c?['Mesurez la distance de A à 0, puis écrivez |x|.','info']:['|'+N(x)+'| = '+N(a)+' : une distance n’est jamais négative.','ok']}});
 
@@ -521,7 +523,7 @@ quiz(1,[
 chap(2,'Addition et soustraction des nombres','Additionner et soustraire des nombres positifs et négatifs (entiers, décimaux, fractions) et résoudre des problèmes.');
 function chain(start,jumps,min,max,y,fs,stp){var d=nl(min,max,y,{x0:40,x1:640,fs:fs||11,step:stp||1}),px=d.px,s=d.svg,cur=start;
  jumps.forEach(function(j,i){var nx=cur+j;s+=saut(px(cur),px(nx),y,j>=0?VERT:ROUGE,SG(j),i%2===0);cur=nx});
- s+=pt(px(start),y,'dép.',GRIS,24)+pt(px(cur),y,'',ORANGE);return{svg:s,end:cur,px:px}}
+ s+=pt(px(start),y,'',GRIS)+T(px(start)+((jumps[0]||0)>=0?-9:9),y-14,'dép.',{s:13,b:1,f:GRIS,a:(jumps[0]||0)>=0?'end':'start'})+pt(px(cur),y,'',ORANGE);return{svg:s,end:cur,px:px}}
 function sumSteps(a,b){var A=Math.abs(a),B=Math.abs(b),same=(a>=0)===(b>=0),r=a+b;
  return [PS(a)+' + '+PS(b),same?'Même signe : on additionne les valeurs absolues.':'Signes différents : on soustrait les valeurs absolues.',same?A+' + '+B+' = '+(A+B):(Math.max(A,B))+' − '+(Math.min(A,B))+' = '+Math.abs(Math.abs(A)-Math.abs(B)),same?'Le signe commun est « '+(a<0?'−':'+')+' » : '+PS(a)+' + '+PS(b)+' = '+(r<0?'−':'+')+Math.abs(r):'On garde le signe du nombre qui a la plus grande valeur absolue : '+PS(a)+' + '+PS(b)+' = '+(r===0?'0':(r<0?'−':'+')+Math.abs(r))]}
 MAj(2,1,14,'Additionner deux entiers avec la droite graduée','Pour additionner b à a, on part de a et on se déplace de |b| unités vers la droite si b est positif, vers la gauche s’il est négatif.',
@@ -562,7 +564,7 @@ MAj(2,5,22,'Additions et soustractions dans une expression','Dans une expression
   return{svg:lignes(arr,+V.e,30,90,56,{s:17}),m:[['Somme des positifs',N(pos)],['Somme des négatifs',N(neg)],['Résultat',+V.e>=3?N(pos+neg):'?']],st:['Étape '+(+V.e+1)+' sur 4.','info']}});
 
 MAj(2,6,24,'Décimaux et fractions : règles d’addition et de soustraction','Les règles de signes sont les mêmes pour les nombres décimaux et fractionnaires ; pour des fractions, on réduit d’abord au même dénominateur.',
- [sel('m','Type de nombres',[['d','Décimaux'],['f','Fractions']]),sl('a','Décimal a',-10,10,-2.5,0.25),sl('b','Décimal b',-10,10,1.75,0.25),sel('p','Fractions',[['0','−3/4 + 1/2'],['1','2/3 − 5/6'],['2','−1/2 − 3/4'],['3','−5/6 + 1/3']]),stp('e',3,3)],
+ [sel('m','Type de nombres',[['d','Décimaux'],['f','Fractions']]),vi(sl('a','Décimal a',-10,10,-2.5,0.25),function(V){return V.m==='d'}),vi(sl('b','Décimal b',-10,10,1.75,0.25),function(V){return V.m==='d'}),vi(sel('p','Fractions',[['0','−3/4 + 1/2'],['1','2/3 − 5/6'],['2','−1/2 − 3/4'],['3','−5/6 + 1/3']]),function(V){return V.m==='f'}),stp('e',3,3)],
  'Les règles d’addition et de soustraction ne changent pas avec les décimaux et les fractions. § Choisir les nombres.|Transformer la soustraction en addition.|Appliquer la règle des signes, après mise au même dénominateur pour les fractions. § A = −3,2 + 1,75 ; B = 2,5 − 4,25. § C = −1/2 − 3/4 ; D = 2/3 − 5/6. § Binôme : A = −1,45 ; B = −1,75.\nSeul : C = −5/4 ; D = −1/6. § Même règle de signes que pour les entiers.|Fractions : même dénominateur avant d’additionner les numérateurs.|On simplifie le résultat quand c’est possible.',
  function(S,V,t){var arr,r,fin;if(V.m==='d'){var a=+V.a,b=+V.b;r=a+b;arr=[N(a)+' + '+P(b),'Signes '+((a>=0)===(b>=0)?'identiques : on additionne les distances à 0':'différents : on soustrait les distances à 0'),N(Math.abs(a))+((a>=0)===(b>=0)?' + ':' − ')+N(Math.abs(b))+(((a>=0)===(b>=0))?' = '+N(Math.abs(a)+Math.abs(b)):' (le plus grand moins le plus petit) = '+N(Math.abs(Math.abs(a)-Math.abs(b)))),'Résultat : '+N(r)]}
   else{var F=[[-3,4,1,2],[2,3,-5,6],[-1,2,-3,4],[-5,6,1,3]][+V.p],op=+V.p===1||+V.p===2?'−':'+',n1=F[0],d1=F[1],n2=op==='−'&&(+V.p===1)?5:F[2],d2=F[3];
@@ -672,7 +674,7 @@ MAs(4,2,59,'Valeur numérique d’une expression','On remplace la lettre par sa 
  'Remplacer la lettre par un nombre entre parenthèses. § Écrire ax + b.|Remplacer x.|Calculer. § 3x − 4 pour x = −2. § −2x + 5 pour x = 3. § Binôme : 3×(−2) − 4 = −10.\nSeul : −2×3 + 5 = −1. § On met le nombre entre parenthèses.|Priorités opératoires.',
  function(S,V){var a=+V.a,b=+V.b,x=+V.x,E=lin(a,b);return{l:['Expression : '+E,'Pour x = '+N(x)+' : '+(a===0?'':P(a)+' × '+P(x))+(b?(a===0?'':' ')+(b<0?'− '+N(-b):'+ '+N(b)):''),'= '+N(a*x)+(b?(b<0?' − '+N(-b):' + '+N(b)):''),'= '+N(a*x+b)],r:N(a*x+b)}},{n:3,y:90,lh:58});
 MAs(4,3,61,'Formules : périmètre et aire','Une formule exprime une grandeur à l’aide de lettres : P = 2(L + l), A = L × l, A = c².',
- [sel('f','Figure',[['r','Rectangle'],['c','Carré'],['t','Triangle']]),sl('a','Longueur L (ou côté)',1,12,8,1),sl('b','Largeur l (ou hauteur)',1,10,5,1)],
+ [sel('f','Figure',[['r','Rectangle'],['c','Carré'],['t','Triangle']]),sl('a','Longueur L (ou côté)',1,12,8,1),vi(sl('b','Largeur l (ou hauteur)',1,10,5,1),function(V){return V.f!=='c'})],
  'Chaque figure a sa formule. § Choisir la figure.|Écrire la formule.|Remplacer les lettres.|Calculer. § Rectangle 8 × 5. § Carré de côté 6. § Binôme : P = 26, A = 40.\nSeul : P = 24, A = 36. § Rectangle : P = 2(L + l), A = L × l.|Carré : P = 4c, A = c × c.|Triangle : A = b × h ÷ 2.',
  function(S,V){var a=+V.a,b=+V.b,l,vis,x0=300;
   if(V.f==='r'){l=['Rectangle : P = 2 × (L + l) ; A = L × l','P = 2 × ('+a+' + '+b+') = '+2*(a+b),'A = '+a+' × '+b+' = '+a*b];vis=R(500,60,a*12,b*12,'rgba(55,138,221,.22)',ENC,2)}
@@ -987,7 +989,7 @@ MAj(11,1,76,'Aire et volume du pavé et du cube','Volume du pavé : L × l × h 
  'Volume = nombre de cubes unités. § Mesurer les trois dimensions.|Multiplier pour le volume.|Additionner les aires des 6 faces. § Pavé 6 × 4 × 3. § Cube d’arête 5. § Binôme : V = 72 cm³ ; A = 108 cm².\nSeul : V = 125 ; A = 150. § V = L × l × h.',
  function(S,V){var L1=+V.L,l=+V.l,h=+V.h,s=pavé(180,300-h*20,L1*18,h*20,l*14);return{svg:s,m:[['Volume',N(L1*l*h)+' cm³'],['Aire totale',N(2*(L1*l+L1*h+l*h))+' cm²'],['Aire latérale',N(2*(L1+l)*h)+' cm²']],st:['V = '+L1+' × '+l+' × '+h+' = '+L1*l*h+' cm³.','ok']}});
 MAj(11,2,78,'Aire et volume du prisme droit et du cylindre','Volume = aire de la base × hauteur. Cylindre : V = πr²h ; aire latérale 2πrh.',
- [sel('s','Solide',[['p','Prisme (base triangle)'],['c','Cylindre']],'c'),sl('r','Rayon r ou base b (cm)',1,6,3,1),sl('h','Hauteur (cm)',1,10,5,1),sl('t','Hauteur du triangle de base (cm)',1,8,4,1)],
+ [sel('s','Solide',[['p','Prisme (base triangle)'],['c','Cylindre']],'c'),sl('r','Rayon (cylindre) ou demi-base (prisme) (cm)',1,6,3,1),sl('h','Hauteur du solide (cm)',1,10,5,1),vi(sl('t','Hauteur du triangle de base (cm)',1,8,4,1),function(V){return V.s==='p'})],
  'Volume = aire de base × hauteur. § Calculer l’aire de la base.|Multiplier par la hauteur.|Ajouter les aires pour l’aire totale. § Cylindre r = 3, h = 5. § Prisme à base triangulaire b = 6, t = 4, h = 5. § Binôme : V = 45π ≈ 141,37 cm³.\nSeul : V = 12 × 5 = 60 cm³. § V = Abase × h.',
  function(S,V){var r=+V.r,h=+V.h,t=+V.t,Vv,A,s;if(V.s==='c'){Vv=Math.PI*r*r*h;A=2*Math.PI*r*h+2*Math.PI*r*r;s=PA('M'+(340-r*18)+' 100v'+h*16+'a'+r*18+' '+r*7+' 0 0 0 '+r*36+' 0v'+(-h*16),ENC,2.5,F1)+'<ellipse cx="340" cy="100" rx="'+r*18+'" ry="'+r*7+'" style="fill:'+F3+';stroke:'+ENC+';stroke-width:2.5"/>'}
   else{var b=2*r;Vv=b*t/2*h;A=b*t+h*(b+t+Math.hypot(b/2,t));s=prismT(200,280,b*18,t*18,h*9,h*5)}
@@ -1040,11 +1042,14 @@ MAj(12,5,98,'Proportionnalité et fonction linéaire','Deux grandeurs sont propo
  function(S,V){var k=+V.k,x=+V.x,xs=[1,2,3,4,5],s='',i;s+=R(60,40,560,60,'rgba(55,138,221,.1)',ENC,6,1.5)+T(60-10,70,'x',{s:15,b:1,a:'end'});xs.forEach(function(v,j){s+=T(130+j*95,62,String(v),{s:16,b:1})+T(130+j*95,92,N(k*v),{s:16,f:'var(--ta)'})});s+=T(40,92,'y',{s:15,b:1,a:'end'});
   var g=rep2(0,11,0,Math.max(10,k*11),90,335,440,190);s+=g.svg+L(g.px(0),g.py(0),g.px(11),g.py(11*k),ROUGE,3)+pt(g.px(x),g.py(k*x),'',ORANGE);return{svg:s,m:[['k',N(k)],['y pour x = '+x,N(k*x)]],st:['y = '+N(k)+' × x : la représentation est une droite passant par O.','ok']}});
 MAj(12,6,100,'Pourcentage, vitesse et échelle','Un pourcentage est une proportionnalité sur 100 ; vitesse = distance ÷ durée ; échelle = longueur dessinée ÷ longueur réelle.',
- [sel('t','Situation',[['p','Pourcentage'],['v','Vitesse'],['e','Échelle']],'p'),sl('a','Valeur',10,400,200,10),sl('b','Taux ou durée ou échelle',5,100,20,5)],
- 'On identifie la grandeur proportionnelle. § Choisir la situation.|Écrire le calcul.|Calculer. § 20 % de 200 DH. § 120 km en 2 h. § Binôme : 40 DH ; 60 km/h.\nSeul : 1/50 000 : 2 cm → 1 km. § p % de A = A × p ÷ 100.',
- function(S,V){var a=+V.a,b=+V.b,r;if(V.t==='p'){r=a*b/100;return{svg:T(340,70,b+' % de '+a+' DH',{s:24,b:1})+T(340,130,a+' × '+b+' ÷ 100',{s:20})+T(340,190,'= '+N(r)+' DH',{s:26,b:1,f:'var(--ta)'})+barre(100,250,480,24,F2)+barre(100,250,480*b/100,24,ORANGE),m:[['Résultat',N(r)+' DH']],st:[b+' % de '+a+' = '+N(r)+'.','ok']}}
-  if(V.t==='v'){var d=a,t=Math.max(1,Math.round(b/10));r=d/t;return{svg:T(340,70,'Distance '+d+' km en '+t+' h',{s:22,b:1})+T(340,130,'v = d ÷ t = '+d+' ÷ '+t,{s:20})+T(340,190,'= '+N(rd(r))+' km/h',{s:26,b:1,f:'var(--ta)'}),m:[['Vitesse',N(rd(r))+' km/h']],st:['v = d ÷ t.','ok']}}
-  var cm=a/10,sc=b*1000;r=cm*sc/100000;return{svg:T(340,70,'Échelle 1/'+sc,{s:24,b:1})+T(340,130,N(cm)+' cm sur la carte',{s:20})+T(340,190,'= '+N(rd(r))+' km en réalité',{s:26,b:1,f:'var(--ta)'}),m:[['Réel',N(rd(r))+' km']],st:['1 cm sur la carte = '+sc+' cm réels.','ok']}});
+ [sel('t','Situation',[['p','Pourcentage'],['v','Vitesse'],['e','Échelle']],'p'),
+  vi(sl('a','Montant (DH)',10,400,200,10),function(V){return V.t==='p'}),vi(sl('b','Taux (%)',5,100,20,5),function(V){return V.t==='p'}),
+  vi(sl('d','Distance (km)',10,400,120,10),function(V){return V.t==='v'}),vi(sl('h','Durée (h)',1,10,2,1),function(V){return V.t==='v'}),
+  vi(sl('c','Longueur sur la carte (cm)',1,20,4,1),function(V){return V.t==='e'}),vi(sl('s','Échelle 1/… (en milliers)',10,500,50,10),function(V){return V.t==='e'})],
+ 'On identifie la grandeur proportionnelle. § Choisir la situation.|Écrire le calcul.|Calculer. § 20 % de 200 DH. § 120 km en 2 h. § Binôme : 40 DH ; 60 km/h.\nSeul : 1/50 000 : 2 cm → 1 km. § p % de A = A × p ÷ 100.|v = d ÷ t.|Échelle : longueur réelle = longueur sur la carte × dénominateur.',
+ function(S,V){var r;if(V.t==='p'){var a=+V.a,b=+V.b;r=a*b/100;return{svg:T(340,70,b+' % de '+a+' DH',{s:24,b:1})+T(340,130,a+' × '+b+' ÷ 100',{s:20})+T(340,190,'= '+N(r)+' DH',{s:26,b:1,f:'var(--ta)'})+barre(100,250,480,24,F2)+barre(100,250,480*b/100,24,ORANGE),m:[['Résultat',N(r)+' DH']],st:[b+' % de '+a+' = '+N(r)+'.','ok']}}
+  if(V.t==='v'){var d=+V.d,t=+V.h;r=d/t;return{svg:T(340,70,'Distance '+d+' km en '+t+' h',{s:22,b:1})+T(340,130,'v = d ÷ t = '+d+' ÷ '+t,{s:20})+T(340,190,'= '+N(rd(r))+' km/h',{s:26,b:1,f:'var(--ta)'}),m:[['Vitesse',N(rd(r))+' km/h']],st:['v = d ÷ t.','ok']}}
+  var cm=+V.c,sc=+V.s*1000;r=cm*sc/100000;return{svg:T(340,70,'Échelle 1/'+sc,{s:24,b:1})+T(340,130,N(cm)+' cm sur la carte',{s:20})+T(340,190,'= '+N(rd(r))+' km en réalité',{s:26,b:1,f:'var(--ta)'}),m:[['Réel',N(rd(r))+' km']],st:['1 cm sur la carte = '+sc+' cm réels.','ok']}});
 exoSet(12,'cons',[{t:'Image',q:'f(x) = 2x − 1. Calculer f(3).',num:{ans:5},steps:['2 × 3 − 1 = 5.'],rep:'5'},{t:'Coefficient',q:'4 cahiers coûtent 24 DH. Prix d’un cahier (DH) ?',num:{ans:6},steps:['24 ÷ 4 = 6.'],rep:'6'},{t:'Pourcentage',q:'20 % de 200 DH (DH) ?',num:{ans:40},steps:['200 × 20 ÷ 100.'],rep:'40'}]);
 exoSet(12,'defi',[{t:'Vitesse',q:'Un cycliste parcourt 45 km en 3 h. Vitesse (km/h) ?',num:{ans:15},steps:['45 ÷ 3.'],rep:'15'},{t:'Antécédent',q:'f(x) = 2x − 1 : quel antécédent a 7 ?',num:{ans:4},steps:['2x − 1 = 7 ⇒ x = 4.'],rep:'4'}]);
 quiz(12,[['Le point (3 ; −2) a pour ordonnée :','−2','3','1','5','Deuxième coordonnée.'],['f(x) = 2x + 1 ; f(0) =','1','2','0','3','2 × 0 + 1.'],['Le graphique d’une fonction linéaire est :','une droite passant par O','une courbe','une parabole','un point','y = kx.'],['k = y ÷ x vaut pour (4 ; 24) :','6','20','96','28','24 ÷ 4.'],['10 % de 80 =','8','10','80','0,8','80 ÷ 10.'],['v = d ÷ t. 120 km en 2 h :','60 km/h','240 km/h','118 km/h','62 km/h','120 ÷ 2.'],['L’antécédent de y est :','le x tel que f(x) = y','f(y)','y × x','0','Définition.'],['Échelle 1/1000 : 1 cm représente :','10 m','1 m','100 m','1 km','1000 cm = 10 m.']]);
@@ -1148,6 +1153,7 @@ function goHome(){stop();cur='';curId=null;nav();['quiz','proj','athead','prnav'
 function ficheHTML(a){function ph(t,x){return '<div class="ph"><b>'+t+'</b><span>'+x+'</span></div>'}
  return ph('Je me prépare',esc(a.pre))+ph('J’étudie l’exemple · la méthode',a.ex.map(function(e,i){return (i+1)+'. '+esc(e)}).join('<br>'))+ph('Je m’entraîne en binôme',esc(a.bin))+ph('Je m’entraîne seul',esc(a.seul))}
 function retHTML(a){return '<ul>'+a.ret.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>'}
+function applyVis(){(A.in||[]).forEach(function(i){if(!i.vis)return;var e=i.t==='tog'?document.querySelector('[data-tog="'+i.k+'"]'):$('in_'+i.k);if(e&&i.t!=='tog')e=e.parentNode;if(e)e.style.display=i.vis(V)?'':'none'})}
 function open(a){stop();document.documentElement.classList.add('insim');curId=a.id;$('quiz').style.display='none';$('proj').style.display='';subnav();hash(a.id);mvUi();exoUi(a);
  A=a;pause=false;speed=1;V={};
  (a.in||[]).forEach(function(i){V[i.k]=i.t==='tog'?!!i.val:i.t==='sel'?String(i.val!=null?i.val:i.o[0][0]):i.val});
@@ -1158,7 +1164,7 @@ function open(a){stop();document.documentElement.classList.add('insim');curId=a.
   else if(i.t==='sel')hc+='<div><label for="in_'+i.k+'">'+esc(i.l)+'</label><select id="in_'+i.k+'" data-k="'+i.k+'" style="width:100%">'+i.o.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===V[i.k]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></div>';
   else hc+='<div><label for="in_'+i.k+'">'+esc(i.l)+' : <span id="iv_'+i.k+'">'+String(i.val).replace('.',',')+'</span> '+esc(i.u||'')+'</label><input type="range" id="in_'+i.k+'" data-k="'+i.k+'" min="'+i.min+'" max="'+i.max+'" step="'+(i.step||1)+'" value="'+i.val+'"></div>'});
  $('pbtns').innerHTML=hb;$('pbtns').style.display=hb?'flex':'none';$('pctl').innerHTML=hc;$('pctl').style.display=hc?'grid':'none';
- $('psim').innerHTML='<button type="button" id="breset">↺ Recommencer</button>';
+ applyVis();$('psim').innerHTML='<button type="button" id="breset">↺ Recommencer</button>';
  $('pdesc').textContent=(a.exo?(a.q||'')+(a.src?' ('+a.src+')':''):a.desc+' (Livret, p. '+a.page+'.)')+(a.exo&&/livret écrit/.test(JSON.stringify(a))?'\nRemarque : sur ce schéma du livret, les durées sont écrites en « ms », mais il faut les lire en secondes (s).':'');
  $('pchkl').innerHTML=(a.chk||a.ex||[]).map(function(x){return '<label><input type="checkbox"><span>'+esc(x)+'</span></label>'}).join('');$('pchk').open=false;chkUi();
  $('fiche').innerHTML=a.exo?exoHTML(a):ficheHTML(a);$('retiens').innerHTML=a.exo?'':retHTML(a);if(a.exo)xStep('init');
@@ -1236,7 +1242,7 @@ function exportFile(c){var box=buildPrint(c),css=document.querySelector('style')
  var html='<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><title>'+esc(CHn(c).title)+' – Mathématiques 1AC</title><style>'+css+'#printarea{display:block!important;max-width:190mm;margin:0 auto;padding:10mm;color:#111}body{background:#fff!important}</style></head><body><div id="printarea">'+box.innerHTML+'</div><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
  box.innerHTML='';
  var blob=new Blob([html],{type:'text/html'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='PC1AC_'+lab(c).replace(/[^A-Za-z0-9]+/g,'_')+'.html';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},1000)}
-document.addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k||!A)return;V[k]=e.target.type==='range'?+e.target.value:e.target.value;var v=$('iv_'+k);if(v)v.textContent=e.target.value.replace('.',',');if(A.change)A.change(S,V,k);draw()});
+document.addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(!k||!A)return;V[k]=e.target.type==='range'?+e.target.value:e.target.value;var v=$('iv_'+k);if(v)v.textContent=e.target.value.replace('.',',');if(A.change)A.change(S,V,k);applyVis();draw()});
 document.addEventListener('change',function(e){if(e.target.id==='bspeed')speed=+e.target.value;if(e.target.closest&&e.target.closest('#pchkl'))chkUi()});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!e.target.closest('.srch'))$('qres').style.display='none';if(!b)return;var k;
  if(b.dataset.at)openAt(b.dataset.at);else if(b.dataset.per){openAt(GR[+b.dataset.per][3]);window.scrollTo(0,0)}else if(b.dataset.hat){openAt(b.dataset.hat);window.scrollTo(0,0)}
