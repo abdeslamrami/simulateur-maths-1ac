@@ -1015,9 +1015,9 @@ quiz(11,[['Volume d’un cube d’arête a :','a³','a²','3a','6a²','Trois dim
 /* ================= Leçon 12 : Fonctions et proportionnalité ================= */
 chap(12,'Fonctions et proportionnalité','Repère, notion de fonction, représentation graphique, proportionnalité, fonction linéaire, pourcentages et échelles.');
 var RX=60,RY=190,RS=28;
-function rep2(xmin,xmax,ymin,ymax,ox,oy,w,h){var kx=w/(xmax-xmin),ky=h/(ymax-ymin),px=function(x){return ox+(x-xmin)*kx},py=function(y){return oy-(y-ymin)*ky},s='',i;
- for(i=Math.ceil(xmin);i<=xmax;i++)s+=L(px(i),oy-h,px(i),oy,'rgba(120,120,120,.15)',1)+(i%(xmax-xmin>12?2:1)===0?T(px(i),py(0)+16,String(i).replace('-','−'),{s:10,f:GRIS}):'');
- for(i=Math.ceil(ymin);i<=ymax;i++)s+=L(ox,py(i),ox+w,py(i),'rgba(120,120,120,.15)',1)+(i%(ymax-ymin>12?2:1)===0&&i!==0?T(px(0)-10,py(i)+4,String(i).replace('-','−'),{s:10,f:GRIS}):'');
+function rep2(xmin,xmax,ymin,ymax,ox,oy,w,h){var kx=w/(xmax-xmin),ky=h/(ymax-ymin),px=function(x){return ox+(x-xmin)*kx},py=function(y){return oy-(y-ymin)*ky},s='',i,stx=Math.max(1,Math.ceil((xmax-xmin)/10)),sty=Math.max(1,Math.ceil((ymax-ymin)/10));
+ for(i=Math.ceil(xmin);i<=xmax;i++)s+=L(px(i),oy-h,px(i),oy,'rgba(120,120,120,.15)',1)+(i%stx===0?T(px(i),py(0)+16,String(i).replace('-','−'),{s:10,f:GRIS}):'');
+ for(i=Math.ceil(ymin);i<=ymax;i++)s+=L(ox,py(i),ox+w,py(i),'rgba(120,120,120,.15)',1)+(i%sty===0&&i!==0?T(px(0)-10,py(i)+4,String(i).replace('-','−'),{s:10,f:GRIS}):'');
  s+=L(ox,py(0),ox+w,py(0),ENC,2)+L(px(0),oy-h,px(0),oy,ENC,2);return{svg:s,px:px,py:py}}
 MAj(12,1,90,'Repère du plan : abscisse et ordonnée','Un point est repéré par ses coordonnées (x ; y) : abscisse sur l’axe horizontal, ordonnée sur l’axe vertical.',
  [sl('x','Abscisse x',-6,6,3,1),sl('y','Ordonnée y',-5,5,-2,1),tg('p','Montrer les pointillés')],
@@ -1067,7 +1067,7 @@ MAj(13,1,110,'Population, caractère, effectifs','Une série statistique : popul
 MAj(13,2,112,'Fréquence et pourcentage','Fréquence = effectif ÷ effectif total ; pourcentage = fréquence × 100.',
  [sel('s','Série',[['0','Série A'],['1','Série B'],['2','Série C']],'0'),tg('p','Afficher en %')],
  'On divise chaque effectif par l’effectif total. § Calculer N.|Diviser chaque effectif.|Vérifier que la somme vaut 1. § Fréquence de la valeur 4 dans A. § Pourcentage. § Binôme : 3/10 = 0,3 = 30 %.\nSeul : somme = 100 %. § f = n ÷ N.',
- function(S,V){var v=SER[+V.s],t=tab(v),N0=v.length,s=sTab(t,N0,100,100,!V.p);if(V.p){s+=T(90,160,'Pourcentage',{s:13,b:1,a:'end'});t.forEach(function(r,i){var w=Math.min(60,560/(t.length+1));s+=R(100+i*w,142,w,26,'none',ENC,0,1)+T(100+i*w+w/2,160,N(Math.round(r[1]/N0*1000)/10)+' %',{s:11})})}
+ function(S,V){var v=SER[+V.s],t=tab(v),N0=v.length,s=sTab(t,N0,100,100,!V.p);if(V.p){s+=T(90,160,'En %',{s:13,b:1,a:'end'});t.forEach(function(r,i){var w=Math.min(60,560/(t.length+1));s+=R(100+i*w,142,w,26,'none',ENC,0,1)+T(100+i*w+w/2,160,N(Math.round(r[1]/N0*1000)/10)+' %',{s:11})})}
   return{svg:s+T(340,300,'Somme des fréquences = 1 (100 %)',{s:18,b:1,f:'var(--ta)'}),m:[['Effectif total',N0],['Valeur la plus fréquente',t.slice().sort(function(a,b){return b[1]-a[1]})[0][0]]],st:['Chaque fréquence = effectif ÷ '+N0+'.','ok']}});
 MAj(13,3,114,'Mode et étendue','Le mode est la valeur la plus fréquente ; l’étendue est la différence entre la plus grande et la plus petite valeur.',
  [sel('s','Série',[['0','Série A'],['1','Série B'],['2','Série C']],'0')],
