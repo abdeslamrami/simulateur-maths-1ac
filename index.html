@@ -715,11 +715,12 @@ function zSit(sp,e){
  if(e>=1)s+=o.bar;
  var py=sp.k==='fmul'?232:(sp.k==='fadd'||sp.k==='fsub')?210:sp.k==='mulsum'?228:sp.k==='mul'?210:200;
  if(e>=1){s+=T(30,py,'① Je modélise :',{a:'start',s:14,b:1,f:ZC[0]});s+=zTxt(172,py,o.mod,66,{lh:18,s:13});}
- if(e>=2){s+=T(30,py+(zNb(o.mod,66)>1?20:2)+30,'② Je calcule :',{a:'start',s:14,b:1,f:ZC[0]});
-  var cy=py+(zNb(o.mod,66)>1?20:2)+30;
+ if(e>=2){s+=T(30,py+(zNb(o.mod,66)-1)*18+32,'② Je calcule :',{a:'start',s:14,b:1,f:ZC[0]});
+  var cy=py+(zNb(o.mod,66)-1)*18+32;
   if(o.frac){s+=zExpr(350,cy+30,o.rowB?o.rowA.concat(o.rowB):o.rowA,17)}
   else o.calc.forEach(function(l,j){s+=T(150,cy+j*22,l,{a:'start',s:15,b:j===o.calc.length-1,f:j===o.calc.length-1?'var(--ta)':null})})}
- if(e>=3)s+=T(30,352,'③ Je conclus :',{a:'start',s:14,b:1,f:ZC[2]})+T(150,352,o.concl,{a:'start',s:15,b:1,f:ZC[2]});
+ if(e>=3){var cl3=zWrap(o.concl,58),last=py+(zNb(o.mod,66)-1)*18+32+(o.frac?54:(o.calc.length-1)*22),y3=Math.min(354-(cl3.length-1)*19,last+44);
+  s+=T(30,y3,'③ Je conclus :',{a:'start',s:14,b:1,f:ZC[2]})+zTxt(150,y3,o.concl,58,{lh:19,s:15,b:1,f:ZC[2]})}
  return {svg:s,m:[['Opération',(sp.k.charAt(0)==='f'?'fractions : ':'')+(({sub:'soustraction',add:'addition',mulsum:'× puis +',mul:'multiplication',div:'division',custom:'plusieurs',fadd:'addition',fsub:'soustraction',fmul:'multiplication',fdiv:'division'})[sp.k])],['Résultat',e>=2?o.res:'?']],
   st:e>=3?['Conclusion : '+o.concl,'ok']:['Étape '+(e+1)+' sur 4 : '+(e===0?'je lis l’énoncé.':e===1?'je modélise.':'je calcule.'),'info']}}
 
@@ -1177,7 +1178,7 @@ function chain(start,jumps,min,max,y,fs,stp){var d=nl(min,max,y,{x0:40,x1:640,fs
  jumps.forEach(function(j,i){var nx=cur+j;s+=saut(px(cur),px(nx),y,j>=0?VERT:ROUGE,SG(j),i%2===0);cur=nx});
  s+=pt(px(start),y,'',GRIS)+T(px(start)+((jumps[0]||0)>=0?-9:9),y-14,'dép.',{s:13,b:1,f:GRIS,a:(jumps[0]||0)>=0?'end':'start'})+pt(px(cur),y,'',ORANGE);return{svg:s,end:cur,px:px}}
 function sumSteps(a,b){var A=Math.abs(a),B=Math.abs(b),same=(a>=0)===(b>=0),r=a+b;
- return [PS(a)+' + '+PS(b),same?'Même signe : on additionne les valeurs absolues.':'Signes différents : on soustrait les valeurs absolues.',same?A+' + '+B+' = '+(A+B):(Math.max(A,B))+' − '+(Math.min(A,B))+' = '+Math.abs(Math.abs(A)-Math.abs(B)),same?'Le signe commun est « '+(a<0?'−':'+')+' » : '+PS(a)+' + '+PS(b)+' = '+(r<0?'−':'+')+Math.abs(r):'On garde le signe du nombre qui a la plus grande valeur absolue : '+PS(a)+' + '+PS(b)+' = '+(r===0?'0':(r<0?'−':'+')+Math.abs(r))]}
+ return [PS(a)+' + '+PS(b),same?'Même signe : on additionne les valeurs absolues.':'Signes différents : on soustrait les valeurs absolues.',same?A+' + '+B+' = '+(A+B):(Math.max(A,B))+' − '+(Math.min(A,B))+' = '+Math.abs(Math.abs(A)-Math.abs(B)),same?'Le signe commun est « '+(a<0?'−':'+')+' » : '+PS(a)+' + '+PS(b)+' = '+(r<0?'−':'+')+Math.abs(r):'Signe du nombre le plus loin de 0 : '+PS(a)+' + '+PS(b)+' = '+(r===0?'0':(r<0?'−':'+')+Math.abs(r))]}
 MAj(2,1,14,'Additionner deux entiers avec la droite graduée','Pour additionner b à a, on part de a et on se déplace de |b| unités vers la droite si b est positif, vers la gauche s’il est négatif.',
  [sl('a','Premier nombre a',-8,8,3,1),sl('b','Second nombre b',-8,8,-5,1),tg('c','Masquer le résultat')],
  'Additionner un nombre positif fait avancer vers la droite ; additionner un nombre négatif fait reculer vers la gauche. § Placer le point de départ a.|Faire le déplacement de b.|Lire le point d’arrivée : c’est la somme. § Calculer (+3) + (−5) et (−4) + (−2) avec la droite. § Calculer (−6) + (+9) et (+7) + (−7). § Binôme : (+3) + (−5) = −2 ; (−4) + (−2) = −6.\nSeul : (−6) + (+9) = +3 ; (+7) + (−7) = 0. § On part de a et on avance (b > 0) ou on recule (b < 0) de |b| unités.|Deux nombres opposés ont une somme égale à 0.|Additionner deux négatifs donne un négatif.',
@@ -2070,4 +2071,16 @@ function start(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
-</script></body></html>
+</script><style>html.tab .ctl label,html.tab .ctl select,html.tab .mt{font-size:17px}html.tab #pmt{font-size:18px}html.tab #pmt *{line-height:1.4}</style>
+<script>
+/* mode tableau : PagePréc./PageSuiv. (télécommande) ou flèches haut/bas = étape */
+document.addEventListener('keydown',function(e){
+ var d={PageDown:1,PageUp:-1,ArrowDown:1,ArrowUp:-1}[e.key],h=document.documentElement.classList;
+ if(!d||e.altKey||e.ctrlKey||e.metaKey||!(h.contains('tab')||h.contains('pres'))||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ var els=document.querySelectorAll('input[type=range][id^=in_]');
+ for(var i=0;i<els.length;i++){var el=els[i],l=el.parentNode.querySelector('label');
+  if(!l||l.textContent.indexOf('Étape')!==0||!el.offsetParent)continue;
+  e.preventDefault();el.value=+el.value+d*(+el.step||1);el.dispatchEvent(new Event('input',{bubbles:true}));return}
+});
+</script>
+</body></html>
