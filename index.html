@@ -652,24 +652,24 @@ function zBuild(sp){
   if(sp.p.length>1)o.calc.push(sp.p.map(f).join(' + ')+' = '+f(sum));
   o.calc.push(f(sp.tot)+' − '+f(sum)+' = '+f(Rr));
   var segs=sp.p.map(function(v,i){return [v,f(v),ZC[i%2===0?0:3]]});segs.push([Math.max(Rr,sp.tot*0.04),'?',ZC[1],1]);
-  o.bar=T(340,88,'Total = '+f(sp.tot)+(u?' '+u:''),{s:15,b:1})+L(60,96,620,96,ENC,2)+zSeg(60,104,560,40,segs,sp.tot);o.r=Rr}
+  o.bar=T(340,96,'Total = '+f(sp.tot)+(u?' '+u:''),{s:15,b:1})+L(60,110,620,110,ENC,2)+zSeg(60,118,560,40,segs,sp.tot);o.r=Rr}
  else if(k==='add'){Rr=sp.p.reduce(function(a,b){return a+b},0);
   o.mod=sp.p.map(f).join(' et ')+(u?' '+u:'')+' à rassembler. Opération choisie : addition.';
   o.calc.push(sp.p.map(f).join(' + ')+' = '+f(Rr));
-  o.bar=T(340,88,'Total = ?',{s:15,b:1,f:ZC[1]})+L(60,96,620,96,ZC[1],2)+zSeg(60,104,560,40,sp.p.map(function(v,i){return [v,f(v),ZC[i%2===0?0:3]]}),Rr);o.r=Rr}
+  o.bar=T(340,96,'Total = ?',{s:15,b:1,f:ZC[1]})+L(60,110,620,110,ZC[1],2)+zSeg(60,118,560,40,sp.p.map(function(v,i){return [v,f(v),ZC[i%2===0?0:3]]}),Rr);o.r=Rr}
  else if(k==='mulsum'){var g=sp.g,x=g[0][0]*g[0][1],y=g[1][0]*g[1][1];Rr=x+y;
   o.mod=g[0][0]+' × '+f(g[0][1])+' et '+g[1][0]+' × '+f(g[1][1])+'. Opération choisie : multiplications puis addition.';
   o.calc.push(g[0][0]+' × '+f(g[0][1])+' = '+f(x)+'   ;   '+g[1][0]+' × '+f(g[1][1])+' = '+f(y));o.calc.push(f(x)+' + '+f(y)+' = '+f(Rr));
-  o.bar=zBoxes(110,84,g[0][0],f(g[0][1]),ZC[0],g[0][0]+' ×')+zBoxes(110,132,g[1][0],f(g[1][1]),ZC[3],g[1][0]+' ×')+T(340,186,'Total = '+g[0][0]+' × '+f(g[0][1])+' + '+g[1][0]+' × '+f(g[1][1])+' = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
+  o.bar=zBoxes(110,84,g[0][0],f(g[0][1]),ZC[0],g[0][0]+' ×')+zBoxes(110,132,g[1][0],f(g[1][1]),ZC[3],g[1][0]+' ×')+T(340,196,'Total = '+g[0][0]+' × '+f(g[0][1])+' + '+g[1][0]+' × '+f(g[1][1])+' = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
  else if(k==='mul'){Rr=sp.g[0]*sp.g[1];
   o.mod=f(sp.g[0])+' fois '+f(sp.g[1])+(u?' '+u:'')+'. Opération choisie : multiplication.';
   o.calc.push(f(sp.g[0])+' × '+f(sp.g[1])+' = '+f(Rr));
-  o.bar=zBoxes(110,100,sp.g[0],f(sp.g[1]),ZC[0],f(sp.g[0])+' ×')+T(340,160,'Total = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
+  o.bar=zBoxes(110,100,sp.g[0],f(sp.g[1]),ZC[0],f(sp.g[0])+' ×')+T(340,172,'Total = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
  else if(k==='div'){Rr=sp.g[0]/sp.g[1];
   o.mod='Total '+f(sp.g[0])+(u?' '+u:'')+' partagé en '+f(sp.g[1])+' parts égales. Opération choisie : division.';
   o.calc.push(f(sp.g[0])+' ÷ '+f(sp.g[1])+' = '+f(Rr));
   var nn=Math.round(sp.g[1]),sg=[];for(var q=0;q<nn&&q<12;q++)sg.push([1,'?',ZC[q%2?3:0]]);
-  o.bar=T(340,88,'Total = '+f(sp.g[0])+(u?' '+u:''),{s:15,b:1})+L(60,96,620,96,ENC,2)+zSeg(60,104,560,40,sg,sg.length);o.r=Rr}
+  o.bar=T(340,96,'Total = '+f(sp.g[0])+(u?' '+u:''),{s:15,b:1})+L(60,110,620,110,ENC,2)+zSeg(60,118,560,40,sg,sg.length);o.r=Rr}
  else if(k==='custom'){o.mod=sp.mod;o.calc=sp.calc;o.r=sp.r;o.bar=sp.bar||''}
  else{ /* fractions */
   var F=sp.f,n1=F[0][0],d1=F[0][1],cop=k==='fadd'?'+':k==='fsub'?'−':k==='fmul'?'×':'÷',res,rr,
@@ -713,7 +713,7 @@ function zSit(sp,e){
  sp.t.forEach(function(l){zWrap(l,84).forEach(function(ll){s+=T(30,y,ll,{a:'start',s:14,b:0});y+=19})});
  s+=L(30,Math.max(y-6,64),650,Math.max(y-6,64),GRIS,1,'4 4');
  if(e>=1)s+=o.bar;
- var py=sp.k==='fmul'?232:(sp.k==='fadd'||sp.k==='fsub')?210:200;
+ var py=sp.k==='fmul'?232:(sp.k==='fadd'||sp.k==='fsub')?210:sp.k==='mulsum'?228:sp.k==='mul'?210:200;
  if(e>=1){s+=T(30,py,'① Je modélise :',{a:'start',s:14,b:1,f:ZC[0]});s+=zTxt(172,py,o.mod,66,{lh:18,s:13});}
  if(e>=2){s+=T(30,py+(zNb(o.mod,66)>1?20:2)+30,'② Je calcule :',{a:'start',s:14,b:1,f:ZC[0]});
   var cy=py+(zNb(o.mod,66)>1?20:2)+30;
