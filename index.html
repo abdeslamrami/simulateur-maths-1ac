@@ -83,7 +83,7 @@ main{max-width:1180px!important}
 #pserbox .cap{display:none}
 #pser{border:1px solid #3a3936;border-top:22px solid #2c2b29;position:relative;color:#C0DD97}
 .ser-head{font:11px ui-monospace,Menlo,Consolas,monospace;color:#9a9890;margin:0 0 -22px;position:relative;z-index:1;padding:4px 12px;height:22px;box-sizing:border-box}
-.p0{--pc:210}.p1{--pc:150}.p2{--pc:35}.p3{--pc:280}.p4{--pc:350}
+.p0{--pc:210}.p1{--pc:150}.p2{--pc:35}.p3{--pc:280}.p4{--pc:350}.p5{--pc:190}
 .atnav .grp{flex:none;min-width:0;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--tp);margin:0 4px 0 10px;padding:4px 9px;border:0;border-radius:999px;cursor:pointer;background:hsla(var(--pc),70%,50%,.18)}
 .atnav .grp:hover{background:hsla(var(--pc),70%,50%,.32)}
 .atnav .grp.on{background:hsl(var(--pc),60%,42%);color:#fff}
@@ -347,7 +347,7 @@ html[data-theme="dark"] #smenu{background:#262624;color:#eceae3;border-color:#45
 var AUTEUR='Pr Abdeslam RAMI', COLLEGE='Collège pionnier';
 
 var CH=[], ACT=[], QZ={}, EXO=[];
-function chap(n,title,obj){CH.push({n:n,title:title,obj:obj})}
+function chap(n,title,obj,o){CH.push(Object.assign({n:n,title:title,obj:obj},o||{}))}
 function act(o){ACT.push(o)}
 function qrow(x){return Array.isArray(x)?{q:x[0],ok:x[1],bad:x.slice(2,-1),e:x[x.length-1]}:x}
 function quiz(n,list){QZ[n]=list.map(qrow)}
@@ -357,7 +357,7 @@ function quizPlus(n,list){QZ[n]=(QZ[n]||[]).concat(list.map(qrow))}
    chaque item : {t,q,steps:[…],rep,expl,choix:[…],ok:i|[i,…],num:{ans,tol,u},src,fig:function(t,V,S){return svg},
                   in:[…],init,step,change,press,draw (comme act)} */
 function exoSet(ch,set,list){list.forEach(function(x,i){x.exo=true;x.ch=ch;x.set=set;x.n=i+1;x.id='c'+ch+(set==='cons'?'k':'d')+(i+1);
- x.title=(set==='cons'?'Exercice ':'Défi ')+(i+1)+(x.t?' · '+x.t:'');x.in=x.in||[];x.mat=[];
+ var _c=CH.filter(function(c){return c.n===ch})[0];x.title=(set==='cons'?'Exercice ':(_c&&_c.test?'Test ':'Défi '))+(i+1)+(x.t?' · '+x.t:'');x.in=x.in||[];x.mat=[];
  if(!x.draw){(function(f,m){x.draw=function(S,V,t){return{svg:f?f(t,V,S):'',m:m?m(S,V):undefined}}})(x.fig,x.m)}
  EXO.push(x)})}
 
@@ -467,6 +467,647 @@ function MAs(ch,n,page,title,desc,inp,txt,fn,o){o=o||{};var K=o.n||4;
   var s=(r.vis||'')+lignes(l,e,o.x||50,o.y||70,o.lh||48,{s:o.s||19});
   return{svg:s,m:r.m||[['Résultat',e>=K?r.r:'?']],st:[e>=K?(r.ok||'Résultat : '+r.r):'Étape '+(e+1)+' sur '+(K+1)+' : avancez avec le curseur.',e>=K?'ok':'info']}},o.o)}
 function fr2(n,d){var g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?String(n<0?'−'+(-n):n):(n<0?'−':'')+Math.abs(n)+'/'+d}
+
+/* ================= PRÊT À RÉUSSIR : entiers, fractions, décimaux (livret de début d’année) ================= */
+chap(101,'Entiers','Additionner, soustraire, multiplier et diviser des entiers ; modéliser une situation avec des entiers.',{lbl:'E',lab:'Prêt à réussir',test:true});
+chap(102,'Fractions','Représenter, réduire au même dénominateur, additionner, soustraire, multiplier et diviser des fractions ; modéliser une situation.',{lbl:'F',lab:'Prêt à réussir',test:true});
+chap(103,'Décimaux','Comparer, additionner, soustraire et multiplier des décimaux ; comparer une fraction et un décimal ; modéliser une situation.',{lbl:'D',lab:'Prêt à réussir',test:true});
+
+/* ---- outils communs ---- */
+var ZC=['#378ADD','#E24B4A','#639922','#EF9F27','#8a5bb5'],ZOR='#b87a10';
+function zWrap(t,n){var w=String(t).split(' '),l=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>n){l.push(c);c=x}else c=c?c+' '+x:x});if(c)l.push(c);return l}
+function zTxt(x,y,t,n,o){o=o||{};var lh=o.lh||21,s='';zWrap(t,n).forEach(function(l,i){s+=T(x,y+i*lh,l,{a:o.a||'start',s:o.s||14,f:o.f,b:o.b})});return s}
+function zNb(t,n){return zWrap(t,n).length}
+function zName(p){return {'-4':'dix-millièmes','-3':'millièmes','-2':'centièmes','-1':'dixièmes','0':'unités','1':'dizaines','2':'centaines','3':'milliers','4':'dizaines de mille','5':'centaines de mille'}[p]||'chiffres'}
+function zNm1(p){return {'-3':'le millième','-2':'le centième','-1':'le dixième','0':'l’unité','1':'la dizaine','2':'la centaine','3':'le millier','4':'la dizaine de mille'}[p]||'un rang'}
+function zCap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function zDec(v){var s=String(Math.round(v*10000)/10000),i=s.indexOf('.');return i<0?0:s.length-i-1}
+function zMax(V,k,m){var el=document.getElementById('in_'+k);if(el)el.max=m;if(+V[k]>m)snapIn(V,k,m)}
+function zFrac(n,d){return n+'/'+d}
+function zRed(n,d){var g=gcd(n,d);return [n/g,d/g]}
+function zFs(n,d){var r=zRed(n,d);return r[1]===1?String(r[0]):r[0]+'/'+r[1]}
+function zLcm(a,b){return a*b/gcd(a,b)}
+function zDig(v){return String(v).split('').map(Number)}
+/* ligne d’expression avec fractions empilées : jetons = texte ou [numérateur,dénominateur] */
+function zExpr(cx,y,toks,sz,col){sz=sz||22;var cw,W,tot,x,s='',tr=0;
+ do{cw=sz*.64;W=[];tot=0;toks.forEach(function(t){var w=Array.isArray(t)?Math.max(String(t[0]).length,String(t[1]).length)*cw+14:String(t).length*cw+12;W.push(w);tot+=w});if(tot>610&&tr<3){sz=sz*600/tot;tr++}else break}while(1);
+ x=cx-tot/2;
+ toks.forEach(function(t,i){var w=W[i],m=x+w/2;
+  if(Array.isArray(t))s+=T(m,y-7,t[0],{s:sz,b:1,f:col})+L(x+4,y,x+w-4,y,col||'var(--tp)',2)+T(m,y+sz+3,t[1],{s:sz,b:1,f:col});
+  else s+=T(m,y+sz*.36,t,{s:sz,b:1,f:col});
+  x+=w});
+ return s}
+/* barre de fraction : den parts, cellules colorées [[debut,fin,couleur]] */
+function zFB(x,y,w,h,den,segs,opt){opt=opt||{};var cw=w/den,s='',i,k,c;
+ for(i=0;i<den;i++){c='var(--bg)';for(k=0;k<segs.length;k++)if(i>=segs[k][0]&&i<segs[k][1])c=segs[k][2];s+=R(x+i*cw,y,cw,h,c,GRIS,0,1.2)}
+ s+=R(x,y,w,h,'none',ENC,0,2);return s}
+/* barre proportionnelle : segments [[valeur,libellé,couleur,pointillé]] */
+function zSeg(x,y,w,h,segs,tot){var s='',cx=x,i,sw;
+ segs.forEach(function(g,i){sw=w*g[0]/tot;
+  s+=R(cx,y,sw,h,g[3]?'var(--bn)':g[2],g[3]?ZC[1]:'var(--tp)',0,g[3]?2:1.6);
+  if(g[3])s+='<rect x="'+cx+'" y="'+y+'" width="'+sw+'" height="'+h+'" style="fill:none;stroke:'+ZC[1]+';stroke-width:2;stroke-dasharray:6 4"/>';
+  s+=T(cx+sw/2,y+h/2+6,g[1],{s:16,b:1,f:g[3]?ZC[1]:'#fff'});cx+=sw});
+ return s}
+/* rangées de boîtes : n boîtes de valeur v */
+function zBoxes(x,y,n,v,col,lab){var s=T(x,y+22,lab||'',{a:'end',s:15,b:1}),k=Math.floor(n+1e-9),fr=n-k,bw=54,i,xx=x+8,show=Math.min(k,7);
+ for(i=0;i<show;i++){if(k>7&&i===5){s+=T(xx+bw/2,y+24,'…',{s:20,b:1});xx+=bw*0.7;continue}s+=R(xx,y,bw,32,col,'var(--tp)',5,1.5)+T(xx+bw/2,y+22,v,{s:14,b:1,f:'#fff'});xx+=bw+6}
+ if(fr>1e-6)s+=R(xx,y,bw*fr,32,col,'var(--tp)',5,1.5)+'<rect x="'+xx+'" y="'+y+'" width="'+bw*fr+'" height="32" style="fill:rgba(255,255,255,.35);stroke:none"/>';
+ return s}
+function zOpName(op){return {'+':'addition','-':'soustraction','×':'multiplication','÷':'division'}[op]}
+
+/* ---- pose d’une addition ou d’une soustraction (entiers ou décimaux) ---- */
+function zPose(a,b,op,e){
+ var pa=zDec(a),pb=zDec(b),dec=Math.max(pa,pb),f=Math.pow(10,dec),A=Math.round(a*f),B=Math.round(b*f),sw=false,i,tm;
+ if(op==='-'&&B>A){tm=A;A=B;B=tm;tm=pa;pa=pb;pb=tm;sw=true}
+ var Rv=op==='+'?A+B:A-B,sa=String(A),sb=String(B),n=Math.max(sa.length,sb.length,dec+1),da=[],db=[],rd=[],cin=[],bo=[],bp=[],cur=[],cs=[],c=0,b2=0;
+ for(i=0;i<n;i++){da[i]=i<sa.length?+sa[sa.length-1-i]:0;db[i]=i<sb.length?+sb[sb.length-1-i]:0}
+ for(i=0;i<n;i++){
+  if(op==='+'){var s0=da[i]+db[i]+c;cin[i]=c;cs[i]=s0;rd[i]=s0%10;c=Math.floor(s0/10)}
+  else{var t0=da[i]-b2,br=t0<db[i]?1:0;bp[i]=b2;cur[i]=t0;bo[i]=br;rd[i]=t0+10*br-db[i];b2=br}}
+ var rs=String(Rv);while(rs.length<dec+1)rs='0'+rs;var nc=Math.max(n,rs.length),w=nc>6?48:56,gap=dec>0?16:0,xr=380,lead=nc>n?1:0;
+ function xc(i){return xr-i*w-w/2-(dec>0&&i>=dec?gap:0)}
+ e=cl(+e,0,n);
+ var s='',names=function(i){return zName(i-dec)};
+ var xl=xc(nc-1)-w/2;
+ /* chiffres des opérandes */
+ function vis(i,L2){return i<L2||i<=dec}
+ for(i=0;i<n;i++){
+  if(vis(i,sa.length)){var padA=i<dec-pa;s+=T(xc(i),130,String(da[i]),{s:34,b:1,f:padA?ZOR:null})}
+  if(vis(i,sb.length)){var padB=i<dec-pb;s+=T(xc(i),182,String(db[i]),{s:34,b:1,f:padB?ZOR:null})}}
+ if(dec>0){var cx0=xr-dec*w-gap/2;s+=T(cx0,134,',',{s:34,b:1})+T(cx0,186,',',{s:34,b:1})+T(cx0,248,',',{s:34,b:1,f:'var(--ta)'})}
+ s+=T(xl-22,182,op==='+'?'+':'−',{s:34,b:1,f:ZC[1]})+L(xl-8,198,xr+6,198,ENC,3);
+ /* retenues et emprunts */
+ for(i=0;i<n;i++){
+  if(op==='+'){if(e>=i+1&&i+1<n&&cs[i]>=10)s+=T(xc(i+1),84,'1',{s:20,b:1,f:ZOR})}
+  else{var showA=(bp[i]&&e>=i)||(bo[i]&&e>=i+1);if(showA){var vv=da[i]-bp[i]+((e>=i+1&&bo[i])?10:0);s+=L(xc(i)-13,118,xc(i)+13,104,ZC[1],2.5)+T(xc(i),86,String(vv),{s:22,b:1,f:ZOR})}}}
+ /* chiffres du résultat */
+ for(i=0;i<rs.length;i++){var shown=i<n?e>=i+1:e>=n;if(shown)s+=T(xc(i),248,rs.charAt(rs.length-1-i),{s:34,b:1,f:'var(--ta)'})}
+ /* commentaire */
+ var cm='',k=e-1;
+ if(e===0)cm='Je pose l’opération : j’aligne les chiffres ('+(dec?'virgule sous virgule, ':'')+'unités sous unités)'+((pa!==pb&&dec)?'. J’ajoute un zéro pour avoir autant de chiffres après la virgule.':'.');
+ else if(op==='+'){var st=cs[k];cm=zCap(names(k))+' : '+da[k]+' + '+db[k]+(cin[k]?' + '+cin[k]+' (retenue)':'')+' = '+st+'. '+(st>=10?'J’écris '+(st%10)+', je retiens 1.':'J’écris '+st+'.');if(k===n-1&&lead)cm+=' Je descends la retenue : j’écris 1.'}
+ else{cm=(bp[k]?'Le '+da[k]+' est devenu '+cur[k]+'. ':'')+zCap(names(k))+' : '+(bo[k]?cur[k]+' < '+db[k]+', j’emprunte 1 '+zNm1(k+1-dec)+' : '+(cur[k]+10)+' − '+db[k]+' = '+rd[k]+'.':cur[k]+' − '+db[k]+' = '+rd[k]+'.')+' J’écris '+rd[k]+'.'}
+ s+=zTxt(410,74,cm,27,{lh:23,s:15});
+ var rv=Rv/f,eqn=N(op==='+'?a:(sw?b:a))+' '+(op==='+'?'+':'−')+' '+N(op==='+'?b:(sw?a:b))+' = '+N(rv);
+ if(e>=n)s+=T(340,318,eqn,{s:24,b:1,f:'var(--ta)'});
+ var ver=op==='+'?N(rv)+' − '+N(op==='+'?b:b)+' = '+N(a):N(rv)+' + '+N(sw?a:b)+' = '+N(sw?b:a);
+ return {svg:s,K:n,m:[['Opération',N(a)+' '+(op==='+'?'+':'−')+' '+N(b)],['Colonnes à calculer',n],['Résultat',e>=n?N(rv):'?'],['Vérification',e>=n?ver:'?']],
+  st:e>=n?[eqn+(sw?' (le plus grand nombre est placé en haut)':''),'ok']:['Étape '+(e+1)+' sur '+(n+1)+' : avancez avec le curseur « Étape ».','info']}}
+
+/* ---- multiplication posée : A × B entiers (B de 1 ou 2 chiffres) ; dd = chiffres après la virgule du produit ---- */
+function zMulSteps(A,B,dd){
+ var sa=zDig(A).reverse(),sb=zDig(B).reverse(),steps=[],rows=[],r,i,c,p,row,last,pd;
+ for(r=0;r<sb.length;r++){
+  row=[];for(i=0;i<r;i++)row.push(0);
+  if(r>0)steps.push({r:r,rev:r,txt:'J’écris '+(r===1?'0':'00')+' sous la colonne des unités, car je multiplie par '+(r===1?'des dizaines':'des centaines')+'.'});
+  c=0;
+  for(i=0;i<sa.length;i++){
+   p=sa[i]*sb[r]+c;last=i===sa.length-1;
+   var t=sa[i]+' × '+sb[r]+' = '+(sa[i]*sb[r])+(c?' ; j’ajoute la retenue '+c+' : '+p:'')+'. ';
+   if(last){pd=zDig(p).reverse();pd.forEach(function(d){row.push(d)});t+='J’écris '+p+'.'}
+   else{row.push(p%10);t+='J’écris '+(p%10)+(p>=10?' et je retiens '+Math.floor(p/10):'')+'.'}
+   steps.push({r:r,i:i,rev:row.length,co:last?0:Math.floor(p/10),txt:t});
+   c=Math.floor(p/10)}
+  rows.push(row)}
+ if(sb.length>1){var tot=A*B;steps.push({sum:1,rev:0,txt:'J’additionne les lignes : '+(A*sb[0])+' + '+(A*(B-sb[0]))+' = '+tot+'.'})}
+ if(dd>0)steps.push({comma:1,rev:0,txt:'Je place la virgule : il y a '+dd+' chiffre'+(dd>1?'s':'')+' après la virgule dans les facteurs, donc '+dd+' dans le produit.'});
+ return {steps:steps,rows:rows,sa:sa,sb:sb}}
+function zMul(A,B,e,hd,dd){
+ var M=zMulSteps(A,B,dd),K=M.steps.length,prod=A*B,ps=String(prod),nc=Math.max(ps.length,String(A).length+1,dd+1),w=nc>6?40:46,xr=372,i,r,s='';
+ function xc(j){return xr-j*w-w/2}
+ e=cl(+e,0,K);
+ var rev=[0,0],sumDone=false,commaDone=false,lastS=null;
+ for(i=0;i<e;i++){var S=M.steps[i];if(S.sum)sumDone=true;else if(S.comma)commaDone=true;else{rev[S.r]=S.rev;lastS=S}}
+ if(hd)s+=T(340,34,hd,{s:20,b:1,f:ZOR});
+ var xl=xc(nc-1)-w/2;
+ M.sa.forEach(function(d,j){s+=T(xc(j),122,String(d),{s:30,b:1})});
+ M.sb.forEach(function(d,j){s+=T(xc(j),166,String(d),{s:30,b:1})});
+ s+=T(xl-18,166,'×',{s:30,b:1,f:ZC[1]})+L(xl-8,178,xr+6,178,ENC,3);
+ if(lastS&&lastS.co>0)s+=T(xc(lastS.i+1),82,String(lastS.co),{s:20,b:1,f:ZOR});
+ var rowsY=[222,262];
+ M.rows.forEach(function(row,rr){var y=M.sb.length===1?222:rowsY[rr];row.forEach(function(d,j){if(j<rev[rr])s+=T(xc(j),y,String(d),{s:28,b:1,f:j<rr?ZOR:'var(--tp)'})})});
+ if(M.sb.length>1){s+=L(xl-8,276,xr+6,276,ENC,3)+T(xl-18,262,'+',{s:28,b:1,f:ZC[1]});
+  if(sumDone&&!(commaDone&&dd>0)){for(i=0;i<ps.length;i++)s+=T(xc(i),314,ps.charAt(ps.length-1-i),{s:30,b:1,f:'var(--ta)'})}}
+ if(commaDone&&dd>0){var padp=ps;while(padp.length<dd+1)padp='0'+padp;var yy=M.sb.length>1?314:222;
+  for(i=0;i<padp.length;i++)s+=T(xc(i),yy+(M.sb.length>1?0:44),padp.charAt(padp.length-1-i),{s:30,b:1,f:'var(--ta)'});
+  var cxm=xr-dd*w;s+=T(cxm,(M.sb.length>1?314:266),',',{s:34,b:1,f:ZC[1]})}
+ var cm=e===0?'Je pose la multiplication : j’aligne les chiffres à droite et je commence par les unités du multiplicateur.'+(dd>0?' J’ignore les virgules pour l’instant.':''):M.steps[e-1].txt;
+ s+=zTxt(410,74,cm,27,{lh:23,s:15});
+ var fin=dd>0?prod/Math.pow(10,dd):prod;
+ return {svg:s,K:K,res:fin,m:[['Produit',e>=K?N(fin):'?'],['Étapes',K]],st:e>=K?[(hd?hd.split('=')[0]:A+' × '+B)+' = '+N(fin),'ok']:['Étape '+(e+1)+' sur '+(K+1)+'.','info']}}
+
+/* ---- division posée ---- */
+function zDivSteps(D,d,dm){
+ var s=zDig(D),steps=[],i=0,cur=0,pos,q='',rem=0,qd,prod,first=true,k,dg;
+ while(i<s.length){cur=cur*10+s[i];i++;if(cur>=d)break}
+ pos=i;
+ for(;;){qd=Math.floor(cur/d);prod=qd*d;rem=cur-prod;
+  steps.push({col:pos-1,cur:cur,qd:qd,prod:prod,rem:rem,dec:false,first:first,dg:first?null:s[pos-1]});first=false;
+  if(pos<s.length){cur=rem*10+s[pos];pos++}else break}
+ var nd=0;
+ while(rem>0&&nd<dm){cur=rem*10;qd=Math.floor(cur/d);prod=qd*d;rem=cur-prod;nd++;
+  steps.push({col:s.length-1+nd,cur:cur,qd:qd,prod:prod,rem:rem,dec:true,fd:nd===1,first:false});}
+ return {steps:steps,s:s,nd:nd}}
+function zDiv(D,d,dm,e){
+ var Z=zDivSteps(D,d,dm),st=Z.steps,K=st.length,s=Z.s,ncol=s.length+Z.nd,w=32,x0=44,lh=Math.max(22,Math.min(34,Math.floor(269/(2*Math.max(K,1))))),i,out='',fs=lh>=26?22:18;
+ e=cl(+e,0,K);
+ function xcol(c){return x0+c*w+w/2}
+ function y(k){return 66+k*lh}
+ /* dividende */
+ s.forEach(function(g,c){out+=T(xcol(c),y(0),String(g),{s:fs,b:1})});
+ if(e>=1&&st[0]){var c0=st[0].col,l0=String(st[0].cur).length;out+='<rect x="'+(x0+(c0-l0+1)*w+2)+'" y="'+(y(0)-20)+'" width="'+(l0*w-4)+'" height="26" rx="5" style="fill:rgba(239,159,39,.25);stroke:none"/>'+s.slice(c0-l0+1,c0+1).map(function(g,k){return T(xcol(c0-l0+1+k),y(0),String(g),{s:fs,b:1})}).join('')}
+ var anyDec=false;
+ for(i=0;i<Math.min(e,K);i++)if(st[i].dec){anyDec=true;if(st[i].fd)out+=T(x0+s.length*w,y(0)+4,',',{s:fs,b:1,f:ZC[1]});out+=T(xcol(st[i].col),y(0),'0',{s:fs,b:1,f:ZOR})}
+ var xv=x0+ncol*w+16;
+ out+=L(xv,y(0)-22,xv,y(0)+8,ENC,2.5)+L(xv,y(0)+8,xv+150,y(0)+8,ENC,2.5)+T(xv+16,y(0),String(d),{a:'start',s:22,b:1,f:ZC[1]});
+ var qs='';
+ for(i=0;i<Math.min(e,K);i++){if(st[i].fd)qs+=',';qs+=st[i].qd}
+ out+=T(xv+16,y(0)+34,qs,{a:'start',s:24,b:1,f:'var(--ta)'});
+ function rj(txt,col,yy,f){var L2=String(txt).length;for(var j=0;j<L2;j++)out+=T(xcol(col-L2+1+j),yy,String(txt).charAt(j),{s:fs,b:1,f:f&&j===L2-1?ZOR:null})}
+ for(i=0;i<Math.min(e,K);i++){var S=st[i],kp=2*i+1,kr=2*i+2,nxt=(i+1<Math.min(e,K))?st[i+1]:null;
+  var lp=String(S.prod).length,lc=String(S.cur).length;
+  out+=T(xcol(S.col-Math.max(lp,lc)+1)-w*0.55,y(kp),'−',{s:fs-2,b:1,f:ZC[1]});rj(S.prod,S.col,y(kp),false);
+  out+=L(xcol(S.col-Math.max(lp,lc)+1)-w/2,y(kp)+6,xcol(S.col)+w/2,y(kp)+6,ENC,2);
+  if(nxt)rj(nxt.cur,nxt.col,y(kr),true);else rj(S.rem,S.col,y(kr),false)}
+ var cm;
+ if(e===0)cm='Je pose la division : le dividende '+D+' à gauche, le diviseur '+d+' à droite.'+(dm>0?' Je chercherai un quotient décimal.':'');
+ else{var S1=st[e-1];
+  if(S1.first)cm='Je divise '+S1.cur+' par '+d+' : j’obtiens '+S1.qd+'. ';
+  else if(S1.dec)cm=(S1.fd?'Je place une virgule au quotient et j’ajoute un 0 au reste : ':'J’ajoute un 0 au reste : ')+S1.cur+'. Je divise '+S1.cur+' par '+d+' : j’obtiens '+S1.qd+'. ';
+  else cm='Je descends le '+S1.dg+' : j’obtiens '+S1.cur+'. Je divise '+S1.cur+' par '+d+' : j’obtiens '+S1.qd+'. ';
+  cm+=S1.qd+' × '+d+' = '+S1.prod+' ; '+S1.cur+' − '+S1.prod+' = '+S1.rem+'.';
+  if(e===K)cm+=S1.rem===0?' Le reste est 0 : j’arrête la division.':(dm>0?' Je m’arrête ici : le quotient est une valeur approchée.':' Il reste '+S1.rem+' : c’est le reste de la division.')}
+ out+=zTxt(xv+14,y(0)+70,cm,24,{lh:25,s:14});
+ var Q=Math.floor(D/d),r=D-Q*d,fin=e>=K,qn=parseFloat((qs||'0').replace(',','.'));
+ var ms=dm>0?[['Quotient décimal',fin?(Z.steps[K-1].rem===0?N(qn):'≈ '+N(qn)):'?'],['Vérification',fin&&Z.steps[K-1].rem===0?d+' × '+N(qn)+' = '+D:'?'],['Étapes',K]]:
+  [['Quotient',fin?Q:'?'],['Reste',fin?r:'?'],['Égalité',fin?D+' = '+d+' × '+Q+(r?' + '+r:''):'?']];
+ return {svg:out,K:K,m:ms,st:fin?[dm>0?D+' ÷ '+d+' = '+(Z.steps[K-1].rem===0?N(qn):'≈ '+N(qn)):D+' = '+d+' × '+Q+(r?' + '+r:'')+(r?'  (reste < diviseur)':'  (sans reste)'),'ok']:['Étape '+(e+1)+' sur '+(K+1)+'.','info']}}
+
+/* ---- situations-problèmes : moteur à trois étapes (je modélise, je calcule, je conclus) ---- */
+function zBuild(sp){
+ var k=sp.k,u=sp.u||'',o={bar:'',mod:'',calc:[],res:'',r:0},T1=sp.t,A,Rr,p;
+ function f(x){return N(Math.round(x*10000)/10000)}
+ if(k==='sub'){var sum=sp.p.reduce(function(a,b){return a+b},0);Rr=sp.tot-sum;
+  o.mod='Total : '+f(sp.tot)+(u?' '+u:'')+' ; je retire '+sp.p.map(f).join(' puis ')+'. Opération choisie : soustraction.';
+  if(sp.p.length>1)o.calc.push(sp.p.map(f).join(' + ')+' = '+f(sum));
+  o.calc.push(f(sp.tot)+' − '+f(sum)+' = '+f(Rr));
+  var segs=sp.p.map(function(v,i){return [v,f(v),ZC[i%2===0?0:3]]});segs.push([Math.max(Rr,sp.tot*0.04),'?',ZC[1],1]);
+  o.bar=T(340,88,'Total = '+f(sp.tot)+(u?' '+u:''),{s:15,b:1})+L(60,96,620,96,ENC,2)+zSeg(60,104,560,40,segs,sp.tot);o.r=Rr}
+ else if(k==='add'){Rr=sp.p.reduce(function(a,b){return a+b},0);
+  o.mod=sp.p.map(f).join(' et ')+(u?' '+u:'')+' à rassembler. Opération choisie : addition.';
+  o.calc.push(sp.p.map(f).join(' + ')+' = '+f(Rr));
+  o.bar=T(340,88,'Total = ?',{s:15,b:1,f:ZC[1]})+L(60,96,620,96,ZC[1],2)+zSeg(60,104,560,40,sp.p.map(function(v,i){return [v,f(v),ZC[i%2===0?0:3]]}),Rr);o.r=Rr}
+ else if(k==='mulsum'){var g=sp.g,x=g[0][0]*g[0][1],y=g[1][0]*g[1][1];Rr=x+y;
+  o.mod=g[0][0]+' × '+f(g[0][1])+' et '+g[1][0]+' × '+f(g[1][1])+'. Opération choisie : multiplications puis addition.';
+  o.calc.push(g[0][0]+' × '+f(g[0][1])+' = '+f(x)+'   ;   '+g[1][0]+' × '+f(g[1][1])+' = '+f(y));o.calc.push(f(x)+' + '+f(y)+' = '+f(Rr));
+  o.bar=zBoxes(110,84,g[0][0],f(g[0][1]),ZC[0],g[0][0]+' ×')+zBoxes(110,132,g[1][0],f(g[1][1]),ZC[3],g[1][0]+' ×')+T(340,186,'Total = '+g[0][0]+' × '+f(g[0][1])+' + '+g[1][0]+' × '+f(g[1][1])+' = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
+ else if(k==='mul'){Rr=sp.g[0]*sp.g[1];
+  o.mod=f(sp.g[0])+' fois '+f(sp.g[1])+(u?' '+u:'')+'. Opération choisie : multiplication.';
+  o.calc.push(f(sp.g[0])+' × '+f(sp.g[1])+' = '+f(Rr));
+  o.bar=zBoxes(110,100,sp.g[0],f(sp.g[1]),ZC[0],f(sp.g[0])+' ×')+T(340,160,'Total = ?',{s:15,b:1,f:ZC[1]});o.r=Rr}
+ else if(k==='div'){Rr=sp.g[0]/sp.g[1];
+  o.mod='Total '+f(sp.g[0])+(u?' '+u:'')+' partagé en '+f(sp.g[1])+' parts égales. Opération choisie : division.';
+  o.calc.push(f(sp.g[0])+' ÷ '+f(sp.g[1])+' = '+f(Rr));
+  var nn=Math.round(sp.g[1]),sg=[];for(var q=0;q<nn&&q<12;q++)sg.push([1,'?',ZC[q%2?3:0]]);
+  o.bar=T(340,88,'Total = '+f(sp.g[0])+(u?' '+u:''),{s:15,b:1})+L(60,96,620,96,ENC,2)+zSeg(60,104,560,40,sg,sg.length);o.r=Rr}
+ else if(k==='custom'){o.mod=sp.mod;o.calc=sp.calc;o.r=sp.r;o.bar=sp.bar||''}
+ else{ /* fractions */
+  var F=sp.f,n1=F[0][0],d1=F[0][1],cop=k==='fadd'?'+':k==='fsub'?'−':k==='fmul'?'×':'÷',res,rr,
+   lcm=F.reduce(function(a,b){return zLcm(a,b[1])},1),sn=F.map(function(q){return q[0]*lcm/q[1]});
+  if(k==='fadd'||k==='fsub'){
+   var nn2=sn.reduce(function(a,b,i){return i===0?b:(k==='fadd'?a+b:a-b)},0);res=[nn2,lcm];
+   o.rowA=[];F.forEach(function(q,i){if(i)o.rowA.push(cop);o.rowA.push([q[0],q[1]])});
+   if(lcm!==F[0][1]||F.some(function(q){return q[1]!==lcm})){o.rowA.push('=');sn.forEach(function(q,i){if(i)o.rowA.push(cop);o.rowA.push([q,lcm])})}
+   o.rowB=['=',[sn.join(' '+cop+' '),lcm],'=',[nn2,lcm]];var rd2=zRed(nn2,lcm);if(rd2[1]!==lcm)o.rowB.push('=',[rd2[0],rd2[1]]);
+   o.mod='1re fraction '+zFrac(F[0][0],F[0][1])+(F.length>1?' ; 2e fraction '+zFrac(F[1][0],F[1][1]):'')+(F.length>2?' ; 3e fraction '+zFrac(F[2][0],F[2][1]):'')+'. Opération choisie : '+(k==='fadd'?'addition':'soustraction')+'.';
+   var Dn=zLcm(lcm,1);var sumTop=k==='fadd'?sn.reduce(function(a,b){return a+b},0):sn[0]-sn.slice(1).reduce(function(a,b){return a+b},0);
+   o.bar=(function(){var tot=Math.max(sn[0],k==='fadd'?sumTop:sn[0]),wh=Math.ceil(tot/lcm),s2='',i2,sg;
+    var cx=160+(0);for(i2=0;i2<wh&&i2<2;i2++){sg=[];var a0=i2*lcm,a1=(i2+1)*lcm,pos=0;
+     if(k==='fadd'){sn.forEach(function(q,ix){var st=pos,en=pos+q;pos=en;var lo=Math.max(st,a0),hi=Math.min(en,a1);if(hi>lo)sg.push([lo-a0,hi-a0,ZC[ix%2?3:0]])})}
+     else{var keep=sumTop,lo2=Math.max(0,a0),hi2=Math.min(keep,a1);if(hi2>lo2)sg.push([lo2-a0,hi2-a0,ZC[0]]);var lo3=Math.max(keep,a0),hi3=Math.min(sn[0],a1);if(hi3>lo3)sg.push([lo3-a0,hi3-a0,ZC[1]])}
+     s2+=zFB(80,86+i2*46,520,32,lcm,sg)}
+    return s2+T(340,wh>1?190:140,'1 unité = '+lcm+' parts égales',{s:13,f:'var(--ts)'})})();
+   o.r=nn2/lcm;rr=res}
+  else if(k==='fmul'){var a2=F[0],b2=F[1],pn=a2[0]*b2[0],pd=a2[1]*b2[1];res=[pn,pd];
+   o.rowA=[[a2[0],a2[1]],'×',[b2[0],b2[1]],'=',[a2[0]+' × '+b2[0],a2[1]+' × '+b2[1]],'=',[pn,pd]];
+   var rd3=zRed(pn,pd);o.rowB=rd3[1]!==pd?['=',[rd3[0],rd3[1]]]:null;
+   o.mod='1re fraction '+zFrac(a2[0],a2[1])+' ; 2e fraction '+zFrac(b2[0],b2[1])+'. Opération choisie : multiplication (une fraction d’une fraction).';
+   var cells=a2[1]*b2[1],ss=sp.big?190:130,ox=sp.big?60:250,oy=sp.big?8:82,cw=ss/b2[1],chh=ss/a2[1],sq='',ix2,iy2;
+   for(iy2=0;iy2<a2[1];iy2++)for(ix2=0;ix2<b2[1];ix2++){var inC=ix2<b2[0],inR=iy2<a2[0];sq+=R(ox+ix2*cw,oy+iy2*chh,cw,chh,inC&&inR?ZC[3]:inC?'rgba(55,138,221,.45)':'var(--bg)',GRIS,0,1)}
+   o.bar=sq+R(ox,oy,ss,ss,'none',ENC,0,2.6)+(sp.big?T(ox+ss+30,oy+30,zFrac(a2[0],a2[1])+' de '+zFrac(b2[0],b2[1]),{a:'start',s:18,b:1})+T(ox+ss+30,oy+58,pn+' cases colorées sur '+pd,{a:'start',s:15,b:1,f:ZC[3]})+R(ox+ss+30,oy+76,16,12,ZC[3],GRIS,0,1)+T(ox+ss+54,oy+87,'produit',{a:'start',s:13})+R(ox+ss+120,oy+76,16,12,'rgba(55,138,221,.45)',GRIS,0,1)+T(ox+ss+144,oy+87,zFrac(b2[0],b2[1])+' seule',{a:'start',s:13}):T(410,120,zFrac(a2[0],a2[1])+' de '+zFrac(b2[0],b2[1]),{a:'start',s:15,b:1})+T(410,146,pn+' cases sur '+pd,{a:'start',s:14,f:ZC[3]}));
+   o.r=pn/pd;rr=res}
+  else{var a3=F[0],b3=F[1],pn3=a3[0]*b3[1],pd3=a3[1]*b3[0];res=[pn3,pd3];
+   o.rowA=[[a3[0],a3[1]],'÷',[b3[0],b3[1]],'=',[a3[0],a3[1]],'×',[b3[1],b3[0]],'=',[a3[0]+' × '+b3[1],a3[1]+' × '+b3[0]]];
+   var rd4=zRed(pn3,pd3);o.rowB=['=',[pn3,pd3]];if(rd4[1]!==pd3)o.rowB.push('=',[rd4[0],rd4[1]]);
+   o.mod='Dividende '+zFrac(a3[0],a3[1])+' ; diviseur '+zFrac(b3[0],b3[1])+'. Opération choisie : division (diviser = multiplier par l’inverse).';
+   var qv=pn3/pd3,L0=520,pl=L0*(b3[0]/b3[1])/(a3[0]/a3[1]),bs=R(80,92,L0,34,'rgba(55,138,221,.3)',ENC,0,2),cx3=80,i3=0;
+   while(cx3<80+L0-0.5&&i3<40){var wd=Math.min(pl,80+L0-cx3);bs+=R(cx3,92,wd,34,wd<pl-0.5?'rgba(226,75,74,.35)':(i3%2?ZC[3]:ZC[0]),ENC,0,1.5);cx3+=pl;i3++}
+   o.bar=bs+T(340,84,'Quantité : '+zFrac(a3[0],a3[1]),{s:14,b:1})+T(340,150,'Chaque part mesure '+zFrac(b3[0],b3[1])+' → '+N(Math.round(qv*100)/100)+' part'+(qv>=2?'s':''),{s:14,b:1,f:ZC[3]});
+   o.r=qv;rr=res}
+  o.res=zFs(res[0],res[1]);o.frac=true}
+ if(!o.res)o.res=f(o.r)+(u?' '+u:'');
+ o.concl=sp.c.replace('#',o.frac?o.res+(sp.cu?' '+sp.cu:''):f(o.r)+(u&&sp.c.indexOf(u)<0?' '+u:''));
+ return o}
+function zSit(sp,e){
+ var o=zBuild(sp),s='',y=22,i;e=cl(+e,0,3);
+ sp.t.forEach(function(l){zWrap(l,84).forEach(function(ll){s+=T(30,y,ll,{a:'start',s:14,b:0});y+=19})});
+ s+=L(30,Math.max(y-6,64),650,Math.max(y-6,64),GRIS,1,'4 4');
+ if(e>=1)s+=o.bar;
+ var py=sp.k==='fmul'?232:(sp.k==='fadd'||sp.k==='fsub')?210:200;
+ if(e>=1){s+=T(30,py,'① Je modélise :',{a:'start',s:14,b:1,f:ZC[0]});s+=zTxt(172,py,o.mod,66,{lh:18,s:13});}
+ if(e>=2){s+=T(30,py+(zNb(o.mod,66)>1?20:2)+30,'② Je calcule :',{a:'start',s:14,b:1,f:ZC[0]});
+  var cy=py+(zNb(o.mod,66)>1?20:2)+30;
+  if(o.frac){s+=zExpr(350,cy+30,o.rowB?o.rowA.concat(o.rowB):o.rowA,17)}
+  else o.calc.forEach(function(l,j){s+=T(150,cy+j*22,l,{a:'start',s:15,b:j===o.calc.length-1,f:j===o.calc.length-1?'var(--ta)':null})})}
+ if(e>=3)s+=T(30,352,'③ Je conclus :',{a:'start',s:14,b:1,f:ZC[2]})+T(150,352,o.concl,{a:'start',s:15,b:1,f:ZC[2]});
+ return {svg:s,m:[['Opération',(sp.k.charAt(0)==='f'?'fractions : ':'')+(({sub:'soustraction',add:'addition',mulsum:'× puis +',mul:'multiplication',div:'division',custom:'plusieurs',fadd:'addition',fsub:'soustraction',fmul:'multiplication',fdiv:'division'})[sp.k])],['Résultat',e>=2?o.res:'?']],
+  st:e>=3?['Conclusion : '+o.concl,'ok']:['Étape '+(e+1)+' sur 4 : '+(e===0?'je lis l’énoncé.':e===1?'je modélise.':'je calcule.'),'info']}}
+
+/* petits tirets sous le curseur « Étape » : un tiret par étape */
+(function(){function upd(){var els=document.querySelectorAll('input[type=range][id^=in_]');
+ for(var i=0;i<els.length;i++){var el=els[i],lab=el.parentNode&&el.parentNode.querySelector('label');
+  if(!lab||lab.textContent.indexOf('Étape')!==0)continue;
+  var max=+el.max,v=+el.value,tk=el.nextSibling;
+  if(!tk||tk.className!=='ztk'){tk=document.createElement('div');tk.className='ztk';tk.style.cssText='display:flex;justify-content:space-between;padding:0 7px;margin-top:1px';el.parentNode.insertBefore(tk,el.nextSibling)}
+  var key=max+':'+v;if(tk.getAttribute('data-k')===key)continue;tk.setAttribute('data-k',key);
+  var h='';for(var j=0;j<=max;j++)h+='<span style="display:block;width:'+(max>14?3:7)+'px;height:4px;border-radius:2px;background:'+(j<=v?'#378ADD':'rgba(120,120,120,.4)')+'"></span>';
+  tk.innerHTML=h}}
+ setInterval(upd,200)})();
+
+
+/* ---- aides de rédaction des corrigés ---- */
+function zEq(a,op,b){var r=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b;return N(a)+' '+op+' '+N(b)+' = '+N(Math.round(r*10000)/10000)}
+function zEqs(l){return l.map(function(q){return zEq(q[0],q[1],q[2])}).join(' ; ')}
+function zDv(D,d){var q=Math.floor(D/d);return D+' ÷ '+d+' : quotient '+q+(D-q*d?', reste '+(D-q*d):', reste 0')+' ('+D+' = '+d+' × '+q+(D-q*d?' + '+(D-q*d):'')+')'}
+function zDvs(l){return l.map(function(q){return zDv(q[0],q[1])}).join(' ; ')}
+function zOpt(l,fn){return l.map(function(q,i){return [String(i),fn(q)]})}
+function zPoseDraw(ch){return function(S,V){var r=zPose(+V.a,+V.b,V.op,+V.e);return {svg:r.svg,m:r.m,st:r.st}}}
+function zPoseInit(V,k,P){if(k==='p'&&P){var q=P[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1]);snapIn(V,'op',q[2])}var r=zPose(+V.a,+V.b,V.op,0);zMax(V,'e',r.K)}
+
+/* Tâche 1 : additions et soustractions avec retenue */
+var ZP1=[[268,374,'+'],[752,438,'-'],[367,248,'+'],[983,456,'-'],[589,132,'+'],[407,395,'+'],[632,268,'+'],[564,238,'-'],[712,459,'-'],[945,659,'-'],[294,68,'+'],[891,363,'-']];
+MAj(101,1,6,'Additions et soustractions avec retenue','On pose l’opération en alignant les unités, les dizaines et les centaines ; on calcule colonne par colonne, de droite à gauche, en gérant la retenue (addition) ou l’emprunt (soustraction).',
+ [sel('p','Exemples du livret',zOpt(ZP1,function(q){return q[0]+(q[2]==='+'?' + ':' − ')+q[1]})),sl('a','Premier nombre a',10,999,268,1),sl('b','Second nombre b',10,999,374,1),sel('op','Opération',[['+','Addition'],['-','Soustraction']],'+'),stp('e',3,0)],
+ 'Je décompose un nombre : 97 = 9 × 10 + 7 × 1 ; 472 = 4 × 100 + 7 × 10 + 2 × 1. Chaque chiffre a une valeur selon sa position (unités, dizaines, centaines). § Addition 268 + 374 : unités 8 + 4 = 12, j’écris 2 et je retiens 1|dizaines 6 + 7 + 1 = 14, j’écris 4 et je retiens 1|centaines 2 + 3 + 1 = 6, j’écris 6 : 268 + 374 = 642|Soustraction 752 − 438 : unités 2 − 8 impossible, j’emprunte 1 dizaine au 5 qui devient 4 : 12 − 8 = 4|dizaines 4 − 3 = 1, centaines 7 − 4 = 3 : 752 − 438 = 314 § Poser et effectuer 367 + 248, puis 983 − 456. § Poser et effectuer 589 + 132 ; 407 + 395 ; 632 + 268 ; 564 − 238 ; 712 − 459 ; 945 − 659. § '+zEqs([[367,'+',248],[983,'−',456],[589,'+',132],[407,'+',395],[632,'+',268],[564,'−',238],[712,'−',459],[945,'−',659]])+'.\nÀ la maison : '+zEqs([[294,'+',68],[677,'+',255],[689,'+',132],[791,'+',129],[891,'−',363],[570,'−',165],[472,'−',247],[963,'−',516],[742,'−',253],[830,'−',275],[676,'−',377],[887,'−',588]])+'. § On aligne les chiffres de même rang avant de calculer.|Addition : on additionne colonne par colonne et on retient 1 quand la somme dépasse 9.|Soustraction : si le chiffre du haut est trop petit, on emprunte 1 au chiffre de gauche (il vaut 10 unités de plus).',
+ zPoseDraw(),{lv:'Livret « Prêt à réussir », p. 6-7',init:function(S,V){zPoseInit(V)},change:function(S,V,k){zPoseInit(V,k,ZP1)}});
+
+/* Tâche 2 : multiplier par un entier à un chiffre */
+var ZP2=[[32,4],[54,6],[92,4],[78,5],[94,2],[81,7],[732,3],[54,5],[65,3],[618,4],[91,9],[719,7]];
+function zMulInit(V,k,P){if(k==='p'&&P){var q=P[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}zMax(V,'e',zMul(+V.a,+V.b,0,'',0).K)}
+function zMulDraw(){return function(S,V){var r=zMul(+V.a,+V.b,+V.e,V.a+' × '+V.b,0);return {svg:r.svg,m:r.m,st:r.st}}}
+MAj(101,2,8,'Multiplier un entier par un entier à un chiffre','On multiplie chaque chiffre du grand nombre par le chiffre du multiplicateur, en partant des unités, et on n’oublie pas d’ajouter la retenue.',
+ [sel('p','Exemples du livret',zOpt(ZP2,function(q){return q[0]+' × '+q[1]})),sl('a','Multiplicande a',10,999,32,1),sl('b','Multiplicateur b (un chiffre)',2,9,4,1),stp('e',2,0)],
+ 'Je revois les tables : 2 × 3 = 6 ; 4 × 3 = 12 ; 40 × 3 = 120 ; 70 × 5 = 350 ; 90 × 6 = 540. § 32 × 4 : unités 2 × 4 = 8, j’écris 8|dizaines 3 × 4 = 12, j’écris 12 : 32 × 4 = 128|54 × 6 : unités 4 × 6 = 24, j’écris 4 et je retiens 2|dizaines 5 × 6 = 30, j’ajoute la retenue 30 + 2 = 32, j’écris 32 : 54 × 6 = 324 § Poser et effectuer 92 × 4 et 78 × 5. § Poser et effectuer 94 × 2 ; 81 × 7 ; 732 × 3 ; 54 × 5 ; 65 × 3 ; 618 × 4. § '+zEqs([[92,'×',4],[78,'×',5],[94,'×',2],[81,'×',7],[732,'×',3],[54,'×',5],[65,'×',3],[618,'×',4]])+'.\nÀ la maison : '+zEqs([[72,'×',4],[91,'×',9],[201,'×',4],[430,'×',3],[309,'×',2],[289,'×',3],[675,'×',4],[526,'×',7],[809,'×',3],[389,'×',4],[708,'×',6],[719,'×',7]])+'. § Je multiplie chaque chiffre en partant des unités.|Si le produit dépasse 9, j’écris le chiffre des unités et je retiens les dizaines.|J’ajoute la retenue au produit suivant.',
+ zMulDraw(),{lv:'Livret « Prêt à réussir », p. 8-9',init:function(S,V){zMulInit(V)},change:function(S,V,k){zMulInit(V,k,ZP2)}});
+
+/* Tâche 3 : multiplier par un entier à deux chiffres */
+var ZP3=[[87,45],[47,32],[215,24],[38,25],[56,24],[95,67],[123,14],[214,23],[305,36],[92,67],[405,36],[256,36],[498,75],[1024,32]];
+function zMul2Init(V,k,P){if(k==='p'&&P){var q=P[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}zMax(V,'e',zMul(+V.a,+V.b,0,'',0).K)}
+MAj(101,3,10,'Multiplier un entier par un entier à deux chiffres','On multiplie d’abord par les unités, puis par les dizaines (en écrivant 0 sous la colonne des unités), et on additionne les deux lignes obtenues.',
+ [sel('p','Exemples du livret',zOpt(ZP3,function(q){return q[0]+' × '+q[1]})),sl('a','Multiplicande a',10,1999,87,1),sl('b','Multiplicateur b (deux chiffres)',10,99,45,1),stp('e',6,0)],
+ 'Je revois l’addition avec retenue (542 + 278 = 820 ; 684 + 457 = 1141) et la multiplication par un chiffre (37 × 2 ; 93 × 4). § 87 × 45 : je multiplie par l’unité 5 : 5 × 7 = 35 j’écris 5, je retiens 3 ; 5 × 8 = 40, + 3 = 43 : j’écris 43|J’écris 0 sous la colonne des unités|Je multiplie par les dizaines 4 : 4 × 7 = 28 j’écris 8, je retiens 2 ; 4 × 8 = 32, + 2 = 34 : j’écris 34|J’additionne 435 et 3480|87 × 45 = 3 915 § Poser et effectuer 47 × 32 et 215 × 24. § Poser et effectuer 38 × 25 ; 56 × 24 ; 95 × 67 ; 123 × 14 ; 214 × 23 ; 305 × 36. § '+zEqs([[47,'×',32],[215,'×',24],[38,'×',25],[56,'×',24],[95,'×',67],[123,'×',14],[214,'×',23],[305,'×',36]])+'.\nPage 12 : '+zEqs([[92,'×',67],[405,'×',36],[95,'×',24],[76,'×',45],[82,'×',76],[256,'×',36],[498,'×',75],[1024,'×',32]])+'. § On multiplie par les unités puis par les dizaines.|Pour les dizaines, on écrit 0 sous la colonne des unités.|On additionne les deux lignes pour obtenir le produit.',
+ function(S,V){var r=zMul(+V.a,+V.b,+V.e,V.a+' × '+V.b,0);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 10-12',init:function(S,V){zMul2Init(V)},change:function(S,V,k){zMul2Init(V,k,ZP3)}});
+
+/* Tâches 4, 5, 6 : divisions posées */
+var ZP4=[[98,7],[195,4],[106,7],[79,5],[84,6],[57,3],[85,5],[196,4],[77,3],[131,6],[219,7],[96,6],[158,3],[91,7],[135,5],[396,4],[371,3],[471,7],[509,8]];
+function zDivInit(V,k,P,dm){if(k==='p'&&P){var q=P[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}zMax(V,'e',zDiv(+V.a,+V.b,dm,0).K)}
+MAj(101,4,13,'Diviser un entier par un entier à un seul chiffre','Diviser, c’est chercher combien de fois le diviseur « tient » dans le dividende ; on descend les chiffres un à un et on écrit l’égalité de la division euclidienne : dividende = diviseur × quotient + reste.',
+ [sel('p','Exemples du livret',zOpt(ZP4,function(q){return q[0]+' ÷ '+q[1]})),sl('a','Dividende',10,999,98,1),sl('b','Diviseur (un chiffre)',2,9,7,1),stp('e',2,0)],
+ 'Je revois : 6 ÷ 2 = 3 ; 8 ÷ 4 = 2 ; 18 ÷ 3 = 6 ; et l’écriture 11 = 5 × 2 + 1 ; 10 = 3 × 3 + 1. § 98 ÷ 7 : je divise 9 par 7, j’obtiens 1 ; 1 × 7 = 7 ; 9 − 7 = 2|Je descends le 8, j’obtiens 28 ; je divise 28 par 7 : j’obtiens 4 ; 4 × 7 = 28 ; 28 − 28 = 0 : 98 = 14 × 7|195 ÷ 4 : 19 ÷ 4 = 4 (4 × 4 = 16), reste 3 ; je descends le 5 : 35 ÷ 4 = 8 (8 × 4 = 32), reste 3|195 = 48 × 4 + 3 § Effectuer 106 ÷ 7 ; 79 ÷ 5 ; 84 ÷ 6 et écrire l’égalité. § Effectuer 57 ÷ 3 ; 85 ÷ 5 ; 196 ÷ 4 ; 77 ÷ 3 ; 131 ÷ 6 ; 219 ÷ 7 ; 96 ÷ 6 ; 158 ÷ 3 ; 91 ÷ 7 ; 135 ÷ 5 ; 396 ÷ 4 ; 371 ÷ 3 ; 471 ÷ 7 ; 509 ÷ 8. § '+zDvs([[106,7],[79,5],[84,6],[57,3],[85,5],[196,4],[77,3],[131,6],[219,7]])+'.\nSuite : '+zDvs([[96,6],[158,3],[91,7],[135,5],[396,4],[371,3],[471,7],[509,8]])+'. § Dividende = diviseur × quotient + reste.|Le reste est toujours plus petit que le diviseur.|On ne divise jamais par 0.',
+ function(S,V){var r=zDiv(+V.a,+V.b,0,+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 13-15',init:function(S,V){zDivInit(V,null,null,0)},change:function(S,V,k){zDivInit(V,k,ZP4,0)}});
+
+var ZP5=[[221,17],[349,29],[156,12],[148,13],[253,11],[336,14],[225,15],[260,11],[340,16],[427,13],[432,18],[648,17],[621,23],[912,24],[864,32],[630,17],[870,23],[920,28]];
+MAj(101,5,16,'Diviser un entier par un entier à deux chiffres','Même méthode qu’avec un diviseur à un chiffre : on prend les premiers chiffres du dividende qui forment un nombre au moins égal au diviseur.',
+ [sel('p','Exemples du livret',zOpt(ZP5,function(q){return q[0]+' ÷ '+q[1]})),sl('a','Dividende',100,999,221,1),sl('b','Diviseur (deux chiffres)',10,99,17,1),stp('e',2,0)],
+ 'Je revois : 120 ÷ 2 = 60 ; 666 ÷ 3 = 222 ; 440 ÷ 11 = 40 ; 20 = 6 × 3 + 2 ; 35 = 8 × 4 + 3. § 221 ÷ 17 : je divise 22 par 17, j’obtiens 1 ; 22 − 17 = 5|Je descends le 1, j’obtiens 51 ; 51 ÷ 17 = 3 ; 3 × 17 = 51 ; 51 − 51 = 0 : 221 = 13 × 17|349 ÷ 29 : 34 ÷ 29 = 1, reste 5 ; je descends le 9 : 59 ÷ 29 = 2 (2 × 29 = 58), reste 1|349 = 12 × 29 + 1 § Effectuer 156 ÷ 12 puis 148 ÷ 13. § Effectuer 253 ÷ 11 ; 336 ÷ 14 ; 225 ÷ 15 ; 260 ÷ 11 ; 340 ÷ 16 ; 427 ÷ 13. § '+zDvs([[156,12],[148,13],[253,11],[336,14],[225,15],[260,11],[340,16],[427,13]])+'.\nPage 18 : '+zDvs([[432,18],[648,17],[621,23],[912,24],[864,32],[630,17],[870,23],[920,28]])+'. § On cherche le premier groupe de chiffres au moins égal au diviseur.|Pour estimer un quotient, on essaie 1, 2, 3… fois le diviseur.|Le reste est plus petit que le diviseur.',
+ function(S,V){var r=zDiv(+V.a,+V.b,0,+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 16-18',init:function(S,V){zDivInit(V,null,null,0)},change:function(S,V,k){zDivInit(V,k,ZP5,0)}});
+
+var ZP6=[[516,16],[234,4],[165,12],[212,8],[345,6],[375,4],[318,15],[855,12],[568,25],[273,5],[171,4],[450,8],[524,5],[703,4],[606,8]];
+MAj(101,6,19,'Diviser avec un quotient décimal','Quand il reste quelque chose, on place une virgule au quotient et on ajoute un 0 au reste : on continue jusqu’à obtenir un reste nul (quotient décimal exact).',
+ [sel('p','Exemples du livret',zOpt(ZP6,function(q){return q[0]+' ÷ '+q[1]})),sl('a','Dividende',10,999,516,1),sl('b','Diviseur',2,99,16,1),stp('e',2,0)],
+ 'Je revois : 7 × 8 ≤ 61 < 7 × 9 ; 457 = 11 × 41 + 6 (division euclidienne). § 516 ÷ 16 : 51 ÷ 16 = 3 (48), reste 3 ; je descends le 6 : 36 ÷ 16 = 2 (32), reste 4|Je place une virgule au quotient et j’ajoute un 0 au reste : 40 ÷ 16 = 2 (32), reste 8|J’ajoute un 0 : 80 ÷ 16 = 5, reste 0 : j’arrête|Le quotient décimal exact est 32,25 : 516 = 16 × 32,25 § Trouver le quotient décimal de 234 ÷ 4 puis de 165 ÷ 12. § Trouver 212 ÷ 8 ; 345 ÷ 6 ; 375 ÷ 4 ; 318 ÷ 15 ; 855 ÷ 12 ; 568 ÷ 25. § 234 ÷ 4 = 58,5 ; 165 ÷ 12 = 13,75 ; 212 ÷ 8 = 26,5 ; 345 ÷ 6 = 57,5 ; 375 ÷ 4 = 93,75 ; 318 ÷ 15 = 21,2 ; 855 ÷ 12 = 71,25 ; 568 ÷ 25 = 22,72.\nÀ la maison : 273 ÷ 5 = 54,6 ; 171 ÷ 4 = 42,75 ; 450 ÷ 8 = 56,25 ; 273 ÷ 6 = 45,5 ; 524 ÷ 5 = 104,8 ; 621 ÷ 6 = 103,5 ; 703 ÷ 4 = 175,75 ; 606 ÷ 8 = 75,75. § Si le reste n’est pas nul, je place une virgule au quotient et j’ajoute un 0 au reste.|Je continue jusqu’à obtenir un reste nul.|Le quotient obtenu est un nombre décimal.',
+ function(S,V){var r=zDiv(+V.a,+V.b,3,+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 19-20',init:function(S,V){zDivInit(V,null,null,3)},change:function(S,V,k){zDivInit(V,k,ZP6,3)}});
+
+/* Tâche 7 : modéliser une situation avec des entiers */
+var SITE=[
+ {n:'Sara : chips et boisson (exemple 1)',k:'sub',tot:65,p:[35,18],u:'DH',t:['Sara a 65 DH. Elle achète des chips à 35 DH et une boisson à 18 DH.','Combien d’argent lui reste-t-il ?'],c:'Il lui reste # DH.'},
+ {n:'Ali : sacs de billes (exemple 2)',k:'mulsum',g:[[5,12],[3,15]],t:['Ali a 5 sacs contenant chacun 12 billes rouges et 3 sacs contenant chacun 15 billes vertes.','Combien de billes a-t-il au total ?'],c:'Ali possède # billes au total.'},
+ {n:'Devoirs : temps restant',k:'sub',tot:60,p:[20,15],u:'min',t:['Un élève a 60 minutes pour faire ses devoirs. Il passe 20 minutes en math et 15 minutes en français.','Combien de temps lui reste-t-il ?'],c:'Il lui reste # minutes.'},
+ {n:'Chocolats : deux boîtes',k:'mulsum',g:[[6,8],[4,10]],t:['Une boîte contient 6 paquets de 8 chocolats et une autre contient 4 paquets de 10 chocolats.','Combien de chocolats y a-t-il en tout ?'],c:'Il y a # chocolats en tout.'},
+ {n:'Ali à vélo : km restants',k:'sub',tot:125,p:[23,45],u:'km',t:['Ali parcourt 125 km à vélo. Il fait une pause après 23 km, puis une autre de 45 km.','Combien de kilomètres lui reste-t-il à parcourir ?'],c:'Il lui reste # km à parcourir.'},
+ {n:'Salle : rangées de chaises',k:'mulsum',g:[[6,10],[3,8]],t:['Dans une salle, il y a 6 rangées comportant chacune 10 chaises et 3 rangées comportant chacune 8 chaises.','Combien y a-t-il de chaises au total ?'],c:'Il y a # chaises au total.'},
+ {n:'École : livrets et tableaux',k:'mulsum',g:[[95,15],[24,750]],t:['Une école achète 95 livrets à 15 DH chacun et 24 tableaux à 750 DH chacun.','Quel est le prix total de cet achat ?'],c:'Le prix total est de # DH.'},
+ {n:'Karim : minutes de course',k:'mulsum',g:[[4,30],[3,45]],t:['Karim court 30 minutes par jour pendant 4 jours, puis 45 minutes par jour pendant 3 jours.','Combien de minutes Karim court-il ?'],c:'Karim court # minutes.'},
+ {n:'Bus : passagers',k:'mulsum',g:[[7,32],[3,45]],t:['7 minibus transportent 32 passagers chacun et 3 grands bus transportent 45 passagers chacun.','Combien de passagers transportent-ils au total ?'],c:'Ils transportent # passagers.'},
+ {n:'Club : ballons rouges',k:'sub',tot:90,p:[20,32],u:'ballons',t:['Un club sportif possède 90 ballons de football : bleus, verts et rouges.','Il y a 20 ballons bleus et 32 ballons verts. Combien y a-t-il de ballons rouges ?'],c:'Il y a # ballons rouges.'},
+ {n:'Parking : roues',k:'mulsum',g:[[12,4],[5,2]],t:['Un parking comprend 12 voitures avec 4 roues chacune et 5 motos avec 2 roues chacune.','Combien y a-t-il de roues au total ?'],c:'Il y a # roues au total.'},
+ {n:'Club : ballons et T-shirts',k:'mulsum',g:[[32,85],[20,120]],t:['Un club achète 32 ballons à 85 DH chacun et 20 T-shirts à 120 DH chacun.','Quel est le prix total de cet achat ?'],c:'Le prix total est de # DH.'},
+ {n:'Vendeur : cartons de pommes',k:'mulsum',g:[[4,25],[8,15]],t:['Un vendeur range des pommes dans des cartons : 4 cartons contenant chacun 25 pommes et 8 cartons contenant chacun 15 pommes.','Quel est le nombre total de pommes ?'],c:'Il y a # pommes au total.'},
+ {n:'Société : imprimantes et bureaux',k:'mulsum',g:[[15,450],[12,950]],t:['Une société achète 15 imprimantes à 450 DH chacune et 12 bureaux à 950 DH chacun.','Quel est le prix total de cet achat ?'],c:'Le prix total est de # DH.'}];
+MAj(101,7,21,'Modéliser une situation avec des entiers','Pour résoudre un problème : je modélise (schéma), je calcule, je conclus par une phrase avec l’unité.',
+ [sel('s','Situation',zOpt(SITE,function(q){return q.n})),stp('e',3,0)],
+ 'Je revois un schéma : 25 + 75 = 100 ; 3 × 8 + 5 × 7 = 59. Je lis l’énoncé et je cherche ce que je dois trouver. § Situation 1 : Sara a 65 DH, elle achète des chips à 35 DH et une boisson à 18 DH. Je modélise : 65 − (35 + 18)|Je calcule : 35 + 18 = 53 puis 65 − 53 = 12|Je conclus : il lui reste 12 DH|Situation 2 : 5 sacs de 12 billes et 3 sacs de 15 billes : 5 × 12 + 3 × 15 = 60 + 45 = 105 billes § Résoudre les situations « devoirs » (60 − 20 − 15) et « chocolats » (6 × 8 + 4 × 10). § Résoudre : « Ali à vélo » (125 km), « chaises » (6 × 10 + 3 × 8), « ballons rouges » (90 ballons), « roues » (12 × 4 + 5 × 2). § Devoirs : 25 minutes ; chocolats : 88 ; vélo : 57 km ; chaises : 84 ; ballons rouges : 38 ; roues : 58. À la maison : livrets et tableaux : 95 × 15 + 24 × 750 = 1 425 + 18 000 = 19 425 DH ; ballons et T-shirts : 32 × 85 + 20 × 120 = 2 720 + 2 400 = 5 120 DH. § Je modélise la situation avec un schéma.|Je choisis l’opération : soustraction pour un reste, addition pour un total, multiplication pour des paquets égaux.|Je conclus par une phrase avec l’unité.',
+ function(S,V){var r=zSit(SITE[+V.s],+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 21-23'});
+
+
+/* ================= FRACTIONS ================= */
+function zRows(it,e,y0,cx){var s='',y=y0;it.forEach(function(x,i){if(i>=e||!x)return;
+ if(x.r){s+=zExpr(cx,y+22,x.r,x.sz||20,x.c);y+=x.h||54}
+ else{s+=zTxt(30,y+8,x.t,x.w||92,{s:x.s||14,f:x.c,b:x.b,lh:20});y+=zNb(x.t,x.w||92)*20+8}});return s}
+function rad(a,cx,cy,r){var t=a*Math.PI/180;return [Math.round((cx+r*Math.cos(t))*10)/10,Math.round((cy-r*Math.sin(t))*10)/10]}
+function zPartsShape(f,n,k,x,y,w){var s='',i;
+ if(f==='b')return zFB(x,y,w,70,n,[[0,k,ZC[0]]]);
+ if(f==='d'){var cx=x+w/2,cy=y+100,r=110,st=360/n;
+  for(i=0;i<n;i++){var p=rad(90-i*st,cx,cy,r),q=rad(90-(i+1)*st,cx,cy,r);s+=PA('M'+cx+' '+cy+'L'+p[0]+' '+p[1]+'A'+r+' '+r+' 0 0 1 '+q[0]+' '+q[1]+'z',ENC,2,i<k?ZC[0]:'var(--bg)')}
+  return s}
+ var cols=Math.min(n,6),rows=Math.ceil(n/cols),cs=Math.min(60,w/cols);
+ for(i=0;i<n;i++)s+=R(x+(i%cols)*cs,y+Math.floor(i/cols)*cs,cs,cs,i<k?ZC[0]:'var(--bg)',ENC,0,2);
+ return s}
+MAj(102,1,30,'Reconnaître et représenter des fractions','Une fraction a/b exprime « a parts colorées sur b parts égales » : le dénominateur b est le nombre total de parts, le numérateur a est le nombre de parts colorées.',
+ [sel('f','Représentation',[['b','Bande'],['d','Disque'],['g','Grille']],'b'),sl('n','Nombre total de parts',2,12,9,1),sl('k','Parts colorées',0,12,5,1),tg('h','Masquer la fraction')],
+ 'Dans la fraction 3/5, le numérateur est 3 et le dénominateur est 5. 4 parts colorées sur 6 s’écrit 4/6. § Compter le nombre total de parts égales : 9, donc le dénominateur est 9|Compter les parts colorées : 5, donc le numérateur est 5|Conclusion : la fraction correspondante est 5/9|Pour représenter 3/5 : 5 parts au total, je colorie 3 parts § Compléter par la fraction correspondante (figure à lire) puis représenter 5/7. § Lire la fraction d’une figure ; représenter 7/15 puis 5/11. § Dans l’activité, régler le nombre de parts et le nombre de parts colorées pour représenter 7/15, 5/11, 3/8 et 7/12. § Le dénominateur est le nombre de parts égales du tout.|Le numérateur est le nombre de parts colorées.|Une fraction se lit : « k parts sur n ».',
+ function(S,V){var n=+V.n,k=Math.min(+V.k,n),s=zPartsShape(V.f,n,k,40,70,400);
+  s+=T(560,70,'numérateur',{s:14,f:ZC[1],b:1})+T(560,92,'parts colorées',{s:13,f:'var(--ts)'});
+  s+=V.h?T(560,190,'?',{s:70,b:1,f:ZC[1]}):zExpr(560,190,[[k,n]],46);
+  s+=T(560,276,'dénominateur',{s:14,f:ZC[0],b:1})+T(560,298,'parts égales au total',{s:13,f:'var(--ts)'});
+  return {svg:s,m:[['Parts au total (dénominateur)',n],['Parts colorées (numérateur)',k],['Fraction',V.h?'?':k+'/'+n],['Parts non colorées',n-k]],st:[V.h?'Comptez les parts puis écrivez la fraction.':'Conclusion : la fraction correspondante est '+k+'/'+n+'.',V.h?'info':'ok']}},
+ {lv:'Livret « Prêt à réussir », p. 30-31'});
+
+MAj(102,2,32,'Reconnaître et donner deux fractions équivalentes','Deux fractions sont équivalentes si elles représentent la même partie du tout : on multiplie (ou on divise) le numérateur et le dénominateur par un même nombre.',
+ [sl('a','Numérateur a',1,11,4,1),sl('b','Dénominateur b',2,12,6,1),sl('k','Nombre k',2,6,2,1),tg('d','Diviser au lieu de multiplier')],
+ '4 parts sur 6 et 2 parts sur 3 : même partie colorée. 12 = 4 × 3 ; 2, 3 et 6 sont des diviseurs de 12. § 4/6 et 2/3 représentent la même partie : 4/6 = 2/3|Pour trouver une fraction équivalente à 8/12 : par multiplication 8/12 = (8 × 2)/(12 × 2) = 16/24|par division 8/12 = (8 ÷ 4)/(12 ÷ 4) = 2/3 § Compléter : 12/15 = (4 × 3)/(5 × …) ; 4/8 = (4 ÷ 4)/(8 ÷ …). § Compléter : 3/4 = …/20 ; 5/7 = …/28 ; 8/9 = 16/… ; 9/12 = 3/… ; 32/24 = …/3. § 12/15 = 4/5 ; 4/8 = 1/2 ; 3/4 = 15/20 ; 5/7 = 20/28 ; 8/9 = 16/18 ; 9/12 = 3/4 ; 32/24 = 4/3. § On ne change pas une fraction en multipliant ou en divisant ses deux termes par le même nombre.|Multiplier : on obtient une fraction équivalente.|Diviser (simplifier) : possible si le nombre divise les deux termes.',
+ function(S,V){var a=+V.a,b=+V.b,k=+V.k,dv=V.d,ok=!dv||(a%k===0&&b%k===0),n2=dv?a/k:a*k,d2=dv?b/k:b*k,s='';
+  s+=T(60,40,zFrac(a,b),{a:'start',s:18,b:1,f:ZC[0]})+zFB(60,50,560,40,b,[[0,Math.min(a,b),ZC[0]]]);
+  if(ok){s+=T(340,128,(dv?'÷ ':'× ')+k,{s:20,b:1,f:ZC[1]})+L(340,134,340,150,ZC[1],2)+PA('M334 146L340 154L346 146',ZC[1],2);
+   s+=T(60,176,zFrac(n2,d2),{a:'start',s:18,b:1,f:ZC[3]})+zFB(60,186,560,40,d2,[[0,Math.min(n2,d2),ZC[3]]]);
+   s+=zExpr(340,284,[[a,b],'=',[a+(dv?' ÷ ':' × ')+k,b+(dv?' ÷ ':' × ')+k],'=',[n2,d2]],24)}
+  else s+=T(340,190,k+' ne divise pas à la fois '+a+' et '+b+' : on ne peut pas diviser par '+k+'.',{s:16,b:1,f:ZC[1]});
+  return {svg:s,m:[['Fraction de départ',a+'/'+b],['Fraction équivalente',ok?n2+'/'+d2:'impossible'],['Opération',(dv?'÷ ':'× ')+k+' en haut et en bas']],st:ok?[a+'/'+b+' = '+n2+'/'+d2+' : même partie du tout.','ok']:['Choisissez un nombre qui divise a et b.','warn']}},
+ {lv:'Livret « Prêt à réussir », p. 32-33'});
+
+var ZP3F=[[3,4,5,6],[2,3,4,15],[5,3,7,6],[5,2,3,10],[3,6,5,9],[7,10,8,15],[4,5,9,20],[3,8,9,40],[3,4,5,32],[3,8,5,12],[4,9,2,15],[7,6,9,20]];
+function zRedInit(V,k){if(k==='p'){var q=ZP3F[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1]);snapIn(V,'c',q[2]);snapIn(V,'d',q[3])}}
+MAj(102,3,34,'Réduire au même dénominateur','Pour comparer ou additionner des fractions, on les écrit avec le même dénominateur : le plus petit multiple commun des deux dénominateurs.',
+ [sel('p','Exemples du livret',zOpt(ZP3F,function(q){return q[0]+'/'+q[1]+' et '+q[2]+'/'+q[3]})),sl('a','Numérateur 1',1,12,3,1),sl('b','Dénominateur 1',2,20,4,1),sl('c','Numérateur 2',1,12,5,1),sl('d','Dénominateur 2',2,20,6,1),stp('e',4,0)],
+ 'Je revois : 3/4 = (3 × 5)/(4 × 5) = 15/20 ; 6/7 = …/21 ; 2, 3 et 6 sont des diviseurs de 12. § Réduire 2/3 et 4/15 : 15 = 3 × 5, donc le dénominateur commun est 15 : 2/3 = 10/15 ; les fractions sont 10/15 et 4/15|Réduire 3/4 et 5/6 : multiples de 4 : 4, 8, 12… multiples de 6 : 6, 12… ; le plus petit multiple commun est 12|3/4 = 9/12 et 5/6 = 10/12 § Réduire 5/3 et 7/6 ; 5/2 et 3/10 ; 3/6 et 5/9 ; 7/10 et 8/15. § Réduire 4/5 et 9/20 ; 3/8 et 9/40 ; 3/4 et 5/32 ; 3/8 et 5/12 ; 4/9 et 2/15 ; 7/6 et 9/20. § 5/3 et 7/6 → 10/6 et 7/6 ; 5/2 et 3/10 → 25/10 et 3/10 ; 3/6 et 5/9 → 9/18 et 10/18 ; 7/10 et 8/15 → 21/30 et 16/30 ; 4/5 et 9/20 → 16/20 et 9/20 ; 3/8 et 9/40 → 15/40 et 9/40 ; 3/4 et 5/32 → 24/32 et 5/32 ; 3/8 et 5/12 → 9/24 et 10/24 ; 4/9 et 2/15 → 20/45 et 6/45 ; 7/6 et 9/20 → 70/60 et 27/60. § Réduire au même dénominateur, c’est écrire des fractions équivalentes de même dénominateur.|On cherche le plus petit multiple commun des dénominateurs.|On multiplie numérateur et dénominateur par le même nombre.',
+ function(S,V){var a=+V.a,b=+V.b,c=+V.c,d=+V.d,D=zLcm(b,d),m1=D/b,m2=D/d,e=+V.e,
+   ml=function(x){var l=[],i,mx=Math.min(D/x,8);for(i=1;i<=mx;i++)l.push(x*i);return l.join(', ')+(D/x>8?' … '+D:' …')};
+  var it=[{r:[[a,b],'et',[c,d]],h:60,sz:26},{t:'Multiples de '+b+' : '+ml(b)+'\nMultiples de '+d+' : '+ml(d),w:90},{t:'Le plus petit multiple commun de '+b+' et '+d+' est '+D+' : c’est le dénominateur commun.',b:1,w:90},
+   {r:[[a,b],'=',[a+' × '+m1,b+' × '+m1],'=',[a*m1,D],'    ',[c,d],'=',[c+' × '+m2,d+' × '+m2],'=',[c*m2,D]],h:56,sz:18},{r:['Les fractions réduites : ',[a*m1,D],'et',[c*m2,D]],h:60,sz:24,c:ZC[2]}];
+  var cnt=[1,3,4,5,6][e],s=zRows([it[0],it[1],{t:''},it[2]].slice(0,e>=1?(e>=2?4:2):1).concat([]),99,28,340);
+  /* affichage progressif explicite */
+  s=zExpr(340,50,[[a,b],'et',[c,d]],26);var y=112;
+  if(e>=1){s+=zTxt(30,y,'Multiples de '+b+' : '+ml(b),90,{s:14});s+=zTxt(30,y+22,'Multiples de '+d+' : '+ml(d),90,{s:14});y+=52}
+  if(e>=2){s+=zTxt(30,y,'Le plus petit multiple commun de '+b+' et '+d+' est '+D+' : c’est le dénominateur commun.',90,{s:14,b:1,f:ZC[1]});y+=32}
+  if(e>=3){s+=zExpr(170,y+30,[[a,b],'=',[a+' × '+m1,b+' × '+m1],'=',[a*m1,D]],20)+zExpr(500,y+30,[[c,d],'=',[c+' × '+m2,d+' × '+m2],'=',[c*m2,D]],20);y+=76}
+  if(e>=4)s+=zExpr(340,y+30,['Réduites : ',[a*m1,D],'et',[c*m2,D]],26,ZC[2]);
+  return {svg:s,m:[['Dénominateur commun',D],['Fraction 1',e>=3?a*m1+'/'+D:'?'],['Fraction 2',e>=3?c*m2+'/'+D:'?']],st:e>=4?['Les deux fractions réduites au même dénominateur sont '+a*m1+'/'+D+' et '+c*m2+'/'+D+'.','ok']:['Étape '+(e+1)+' sur 5.','info']}},
+ {lv:'Livret « Prêt à réussir », p. 34-36',init:function(S,V){zRedInit(V)},change:function(S,V,k){zRedInit(V,k)}});
+
+/* additions et soustractions de fractions */
+function zFAdraw(n1,d1,n2,d2,op,e){
+ var sw=false;if(op==='-'&&n1*d2<n2*d1){var t=n1;n1=n2;n2=t;t=d1;d1=d2;d2=t;sw=true}
+ var o=zBuild({k:op==='+'?'fadd':'fsub',f:[[n1,d1],[n2,d2]],t:[],c:'#'}),s='',y=50,same=d1===d2,D=zLcm(d1,d2);
+ var sym=op==='+'?'+':'−';
+ s+=zExpr(340,44,[[n1,d1],sym,[n2,d2]],26);
+ var t1=104,t2=same?t1+56:t1+112,r1=t1+48,r2=t2+48,t3=r2+60;
+ if(e>=1){s+=zTxt(30,t1,same?'Les dénominateurs sont égaux : je garde le même dénominateur '+D+'.':'Je réduis au même dénominateur '+D+' ('+d1+' × '+(D/d1)+(d2!==D?' ; '+d2+' × '+(D/d2):'')+').',92,{s:14,b:1,f:ZC[1]});
+  if(!same)s+=zExpr(340,r1,[[n1,d1],'=',[n1*D/d1,D],'     ',[n2,d2],'=',[n2*D/d2,D]],20)}
+ if(e>=2){s+=zTxt(30,t2,(op==='+'?'J’additionne':'Je soustrais')+' les numérateurs : '+(n1*D/d1)+' '+sym+' '+(n2*D/d2)+' = '+(op==='+'?n1*D/d1+n2*D/d2:n1*D/d1-n2*D/d2)+'.',92,{s:14,b:1,f:ZC[1]});
+  s+=zExpr(340,r2,[[n1*D/d1,D],sym,[n2*D/d2,D],'=',[op==='+'?n1*D/d1+n2*D/d2:n1*D/d1-n2*D/d2,D]],20)}
+ var rn=op==='+'?n1*D/d1+n2*D/d2:n1*D/d1-n2*D/d2,rr=zRed(rn,D);
+ if(e>=3)s+=zTxt(30,t3,rr[1]!==D?'Je simplifie : '+rn+'/'+D+' = '+rr[0]+'/'+rr[1]+(rr[1]===1?' = '+rr[0]:'')+'.':'La fraction est déjà irréductible : '+rn+'/'+D+'.',92,{s:15,b:1,f:ZC[2]});
+ return {svg:s,K:3,m:[['Dénominateur commun',D],['Numérateur du résultat',e>=2?rn:'?'],['Résultat',e>=3?zFs(rn,D):'?']],st:e>=3?[zFrac(n1,d1)+' '+sym+' '+zFrac(n2,d2)+' = '+zFs(rn,D)+(sw?' (on a placé la plus grande fraction en premier)':''),'ok']:['Étape '+(e+1)+' sur 4.','info']}}
+var ZP4F=[[4,2,9,1,'+'],[5,8,7,3,'-'],[19,8,21,1,'+'],[13,7,9,1,'+'],[18,10,11,1,'-'],[45,15,12,1,'-']];
+function zF4Init(V,k){if(k==='p'){var q=ZP4F[+V.p];snapIn(V,'n1',q[0]);snapIn(V,'n2',q[1]);snapIn(V,'d',q[2]);snapIn(V,'m',q[3]);snapIn(V,'op',q[4])}}
+MAj(102,4,37,'Additionner et soustraire des fractions','Même dénominateur : on garde le dénominateur et on additionne (ou soustrait) les numérateurs, puis on simplifie. Si un dénominateur est multiple de l’autre, on réduit d’abord.',
+ [sel('p','Exemples du livret',zOpt(ZP4F,function(q){return q[0]+'/'+q[2]+(q[4]==='+'?' + ':' − ')+q[1]+'/'+(q[2]*q[3])})),sl('n1','Numérateur 1',1,20,4,1),sl('n2','Numérateur 2',1,20,2,1),sl('d','Dénominateur 1',2,12,9,1),sl('m','Multiplicateur (dénominateur 2 = d × m)',1,4,1,1),sel('op','Opération',[['+','Addition'],['-','Soustraction']],'+'),stp('e',3,0)],
+ '2/6 + 3/6 = 5/6 ; 5/6 + 4/9 : 6 = 3 × 2 et 9 = 3 × 3 ; 8/15 et 2/5 : 15 = 5 × 3. § 4/9 + 2/9 : je garde le dénominateur 9, j’additionne 4 + 2 = 6, je simplifie 6/9 = 2/3|5/7 − 8/21 : je réduis au même dénominateur 21 : 15/21 − 8/21 ; je soustrais 15 − 8 = 7 ; je simplifie 7/21 = 1/3 § Calculer 19/21 + 8/21 puis 13/9 + 7/9 ; 18/11 − 10/11 ; 45/12 − 15/12. § Calculer 9/8 + 7/8 ; 21/18 − 9/18 ; mêmes types avec d’autres dénominateurs. § 19/21 + 8/21 = 27/21 = 9/7 ; 13/9 + 7/9 = 20/9 ; 18/11 − 10/11 = 8/11 ; 45/12 − 15/12 = 30/12 = 5/2. § Même dénominateur : on additionne ou on soustrait seulement les numérateurs.|Si les dénominateurs sont différents, on réduit d’abord.|On simplifie le résultat quand c’est possible.',
+ function(S,V){var r=zFAdraw(+V.n1,+V.d,+V.n2,+V.d*+V.m,V.op,+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 37-38',init:function(S,V){zF4Init(V)},change:function(S,V,k){zF4Init(V,k)}});
+
+var ZP5F=[[5,7,2,3,'+'],[5,12,1,8,'-'],[7,8,4,5,'+'],[5,6,4,9,'-'],[5,3,7,4,'+'],[2,5,1,6,'-'],[5,14,3,4,'+'],[9,8,5,6,'-'],[3,4,2,3,'+'],[8,15,2,9,'-']];
+function zF5Init(V,k){if(k==='p'){var q=ZP5F[+V.p];snapIn(V,'n1',q[0]);snapIn(V,'d1',q[1]);snapIn(V,'n2',q[2]);snapIn(V,'d2',q[3]);snapIn(V,'op',q[4])}}
+MAj(102,5,39,'Additionner et soustraire des fractions à dénominateurs différents','On cherche un dénominateur commun, on réduit les deux fractions, puis on additionne ou on soustrait les numérateurs.',
+ [sel('p','Exemples du livret',zOpt(ZP5F,function(q){return q[0]+'/'+q[1]+(q[4]==='+'?' + ':' − ')+q[2]+'/'+q[3]})),sl('n1','Numérateur 1',1,15,5,1),sl('d1','Dénominateur 1',2,15,7,1),sl('n2','Numérateur 2',1,15,2,1),sl('d2','Dénominateur 2',2,15,3,1),sel('op','Opération',[['+','Addition'],['-','Soustraction']],'+'),stp('e',3,0)],
+ '7/6 et 5/2 : 5/2 = (5 × 3)/(2 × 3) = 15/6 ; 7/14 et 5/7 ; 7/9 − 2/9 = 5/9. § 5/7 + 2/3 : dénominateur commun 7 × 3 = 21 ; 5/7 = 15/21 et 2/3 = 14/21 ; 15/21 + 14/21 = 29/21|5/12 − 1/8 : 12 × 2 = 24 et 8 × 3 = 24 ; 10/24 − 3/24 = 7/24 § Calculer 7/8 + 4/5 et 5/6 − 4/9. § Calculer 5/3 + 7/4 ; 2/5 − 1/6 ; 5/14 + 3/4 ; 9/8 − 5/6. § 7/8 + 4/5 = 67/40 ; 5/6 − 4/9 = 7/18 ; 5/3 + 7/4 = 41/12 ; 2/5 − 1/6 = 7/30 ; 5/14 + 3/4 = 31/28 ; 9/8 − 5/6 = 7/24. § Je cherche le dénominateur commun.|Je réduis les deux fractions, puis je calcule avec les numérateurs.|Je simplifie le résultat.',
+ function(S,V){var r=zFAdraw(+V.n1,+V.d1,+V.n2,+V.d2,V.op,+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 39-41',init:function(S,V){zF5Init(V)},change:function(S,V,k){zF5Init(V,k)}});
+
+/* multiplier et diviser des fractions */
+function zFMdraw(n1,d1,n2,d2,op,e,bar){
+ var o=zBuild({k:op==='m'?'fmul':'fdiv',f:[[n1,d1],[n2,d2]],t:[],c:'#',big:bar}),s=bar?o.bar:'',y=bar?222:30,sym=op==='m'?'×':'÷';
+ s+=bar?zExpr(540,165,[[n1,d1],sym,[n2,d2]],24):zExpr(340,50,[[n1,d1],sym,[n2,d2]],26);
+ var tt=bar?222:112,ra=bar?tt+46:tt+58,rb=bar?ra+54:ra+64;
+ if(e>=1)s+=zTxt(30,tt,op==='m'?'Je multiplie les numérateurs ('+n1+' × '+n2+' = '+n1*n2+') puis les dénominateurs ('+d1+' × '+d2+' = '+d1*d2+').':'L’inverse de '+n2+'/'+d2+' est '+d2+'/'+n2+'. Diviser, c’est multiplier par l’inverse.',92,{s:14,b:1,f:ZC[1]});
+ if(e>=2)s+=zExpr(340,ra,o.rowA,bar?18:20);
+ if(e>=3&&o.rowB)s+=zExpr(340,rb,o.rowB,bar?20:22,ZC[2]);
+ if(e>=3&&!o.rowB)s+=zTxt(30,rb-4,'La fraction est déjà irréductible.',92,{s:14,b:1,f:ZC[2]});
+ return {svg:s,m:[['Opération',op==='m'?'produit':'quotient (× par l’inverse)'],['Résultat',e>=3?o.res:'?'],['En décimal',e>=3?N(Math.round(o.r*1000)/1000):'?']],st:e>=3?[n1+'/'+d1+' '+sym+' '+n2+'/'+d2+' = '+o.res,'ok']:['Étape '+(e+1)+' sur 4.','info']}}
+var ZP6F=[[7,8,4,5,'m'],[5,6,4,7,'d'],[3,11,5,4,'m'],[9,8,7,6,'m'],[4,5,12,9,'m'],[14,17,5,3,'m'],[7,8,4,9,'d'],[11,18,5,6,'d'],[18,13,3,4,'d'],[16,15,8,25,'d'],[5,7,2,3,'m'],[5,8,3,7,'d']];
+function zF6Init(V,k){if(k==='p'){var q=ZP6F[+V.p];snapIn(V,'n1',q[0]);snapIn(V,'d1',q[1]);snapIn(V,'n2',q[2]);snapIn(V,'d2',q[3]);snapIn(V,'op',q[4])}}
+var F6IN=function(){return [sel('p','Exemples du livret',zOpt(ZP6F,function(q){return q[0]+'/'+q[1]+(q[4]==='m'?' × ':' ÷ ')+q[2]+'/'+q[3]})),sl('n1','Numérateur 1',1,18,5,1),sl('d1','Dénominateur 1',2,18,7,1),sl('n2','Numérateur 2',1,18,2,1),sl('d2','Dénominateur 2',2,18,3,1),sel('op','Opération',[['m','Produit ×'],['d','Quotient ÷']],'m'),stp('e',3,0)]};
+MAj(102,6,42,'Multiplier et diviser deux fractions (1)','a/b × c/d = (a × c)/(b × d). Diviser par une fraction, c’est multiplier par son inverse : a/b ÷ c/d = a/b × d/c.',
+ F6IN(),
+ '2 × 3/5 = (2 × 3)/5 = 6/5 ; l’inverse de 3/4 est 4/3 ; l’inverse de 5 est 1/5. § 5/7 × 2/3 : 5 × 2 = 10 et 7 × 3 = 21, donc 5/7 × 2/3 = 10/21|5/8 ÷ 3/7 : j’multiplie 5/8 par l’inverse de 3/7 : 5/8 × 7/3 = (5 × 7)/(8 × 3) = 35/24 § Calculer 7/8 × 4/5 et 5/6 ÷ 4/7. § Calculer 3/11 × 5/4 ; 9/8 × 7/6 ; 4/5 × 12/9 ; 14/17 × 5/3 ; 7/8 ÷ 4/9 ; 11/18 ÷ 5/6 ; 18/13 ÷ 3/4 ; 16/15 ÷ 8/25. § 7/8 × 4/5 = 28/40 = 7/10 ; 5/6 ÷ 4/7 = 35/24 ; 3/11 × 5/4 = 15/44 ; 9/8 × 7/6 = 63/48 = 21/16 ; 4/5 × 12/9 = 48/45 = 16/15 ; 14/17 × 5/3 = 70/51 ; 7/8 ÷ 4/9 = 63/32 ; 11/18 ÷ 5/6 = 11/15 ; 18/13 ÷ 3/4 = 24/13 ; 16/15 ÷ 8/25 = 10/3. § Produit : numérateur × numérateur, dénominateur × dénominateur.|Diviser par une fraction, c’est multiplier par son inverse.|On simplifie le résultat quand c’est possible.',
+ function(S,V){var r=zFMdraw(+V.n1,+V.d1,+V.n2,+V.d2,V.op,+V.e,false);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 42-43',change:function(S,V,k){zF6Init(V,k)}});
+MAj(102,7,44,'Multiplier et diviser deux fractions (2)','Prendre une fraction d’une fraction, c’est la multiplier ; la figure montre le produit (cases doublement colorées) ou le nombre de fois qu’une fraction « tient » dans une autre.',
+ F6IN().map(function(x){return x}),
+ '3 × 3/4 = 9/4 ; 2 × 2/3 = 4/3 ; 4/5 ÷ 2/3 = 4/5 × 3/2 = 12/10 = 6/5. § 1/2 × 3/4 : je représente 3/4, je partage chaque part en 2 parties égales : 8 parts égales, je prends 1/2 de 3/4 : 1/2 × 3/4 = 3/8|5/8 ÷ 3/7 = 5/8 × 7/3 = 35/24 § Calculer 5/6 ÷ 4/7 et 1/3 × 3/5. § Calculer 1/3 × 1/4 ; 1/3 × 2/3 ; 9/8 ÷ 2/7 ; 5/4 ÷ 3/8… et à la maison 14/15 ÷ 5/7 ; 9/16 ÷ 15/24. § 5/6 ÷ 4/7 = 35/24 ; 1/3 × 3/5 = 3/15 = 1/5 ; 1/3 × 1/4 = 1/12 ; 1/3 × 2/3 = 2/9. § Prendre une fraction d’une fraction : on multiplie.|On peut représenter le produit par des cases doublement colorées.|Diviser par c/d : multiplier par d/c.',
+ function(S,V){var r=zFMdraw(+V.n1,+V.d1,+V.n2,+V.d2,V.op,+V.e,true);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 44-45',change:function(S,V,k){zF6Init(V,k)}});
+
+/* modéliser avec des fractions */
+var FS1=[
+ {n:'Sami : gâteau (exemple 1)',k:'fadd',f:[[5,9],[1,3]],t:['Sami a mangé 5/9 d’un gâteau le matin et 1/3 l’après-midi.','Quelle fraction du gâteau a-t-il mangé au total ?'],c:'Sami a mangé # du gâteau.'},
+ {n:'Fatima : chocolats (exemple 2)',k:'fsub',f:[[11,15],[3,5]],t:['Au départ, Fatima a 11/15 d’un paquet de chocolats. Elle donne 3/5 du paquet à sa sœur.','Quelle fraction du paquet de chocolats reste-t-il à Fatima ?'],c:'Il reste à Fatima # du paquet.'},
+ {n:'Sara : la course',k:'fadd',f:[[9,14],[2,7]],t:['Pendant une course, Sara parcourt 9/14 du parcours pendant la 1re heure.','Pendant la 2e heure, elle parcourt 2/7 du parcours. Quelle fraction a-t-elle parcourue au total ?'],c:'Sara a parcouru # du parcours.'},
+ {n:'Ali : jus d’orange',k:'fsub',f:[[9,5],[17,15]],t:['Ali a une bouteille contenant 9/5 litres de jus d’orange. Il boit 17/15 litres de jus.','Quelle quantité de jus reste-t-il dans la bouteille ?'],c:'Il reste # litre de jus.'},
+ {n:'Hiba : le tissu',k:'fadd',f:[[13,18],[2,3]],t:['Hiba utilise 13/18 de mètre de tissu pour un premier rideau et 2/3 de mètre pour un deuxième.','Quelle est la longueur totale de tissu utilisée par Hiba ?'],c:'Hiba utilise # mètre de tissu.'},
+ {n:'Le peintre : le mur',k:'fsub',f:[[19,20],[2,5],[1,4]],t:['Un peintre doit peindre 19/20 d’un mur. Premier jour : il peint 2/5 du mur.','Deuxième jour : il peint 1/4 du mur. Quelle fraction du mur lui reste-t-il à peindre ?'],c:'Il lui reste # du mur à peindre.'}];
+MAj(102,8,46,'Modéliser une situation avec des fractions (addition et soustraction)','Total à trouver : addition ; reste à trouver : soustraction. On modélise avec les fractions de l’énoncé, on calcule (même dénominateur), on conclut.',
+ [sel('s','Situation',zOpt(FS1,function(q){return q.n})),stp('e',3,0)],
+ '4/5 + 2/5 ; 1/2 + 1/6 = 3/6 + 1/6 = 4/6 ; 3/4 − 3/8 = 6/8 − 3/8 = 3/8 ; 8/9 − 2/3 = 8/9 − 6/9 = 2/9. § Sami : 5/9 + 1/3 = 5/9 + 3/9 = 8/9, il a mangé 8/9 du gâteau|Fatima : 11/15 − 3/5 = 11/15 − 9/15 = 2/15 ; il reste 2/15 du paquet… (voir l’activité) § Sara parcourt 9/14 puis 2/7 : quelle fraction du parcours au total ? § Ali : 9/5 − 17/15 ; Hiba : 13/18 + 2/3. § Sara : 9/14 + 4/14 = 13/14 ; Ali : 27/15 − 17/15 = 10/15 = 2/3 litre ; Hiba : 13/18 + 12/18 = 25/18 mètre. À la maison : le peintre : 19/20 − 8/20 − 5/20 = 6/20 = 3/10. § Total cherché : j’additionne.|Reste cherché : je soustrais.|Je réduis au même dénominateur avant de calculer.',
+ function(S,V){var r=zSit(FS1[+V.s],+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 46-47'});
+var FS2=[
+ {n:'Le collège : élèves externes (exemple 1)',k:'fmul',f:[[4,5],[2,3]],t:['Dans un collège, 4/5 des élèves sont externes. Parmi ces externes, 2/3 prennent le bus.','Quelle fraction des élèves du collège prennent le bus ?'],c:'# des élèves du collège prennent le bus.'},
+ {n:'Amina : verres de jus (exemple 2)',k:'fdiv',f:[[8,3],[4,9]],t:['Amina a 8/3 litres de jus et des verres de 4/9 litre chacun.','Combien de verres peut-elle remplir ?'],c:'Amina peut remplir # verres de jus.'},
+ {n:'La pizza',k:'fmul',f:[[3,8],[2,5]],t:['J’ai 3/8 d’une pizza. Je donne à mon ami 2/5 de ma part.','Quelle fraction de la pizza mon ami reçoit-il ?'],c:'Mon ami reçoit # de la pizza.'},
+ {n:'La classe : théâtre et sport',k:'fmul',f:[[5,6],[2,3]],t:['Dans une classe, 5/6 des élèves font du théâtre. Parmi ces élèves, 2/3 pratiquent une activité sportive.','Quelle fraction de la classe totale pratique une activité sportive ?'],c:'# de la classe pratique une activité sportive.'},
+ {n:'L’athlète : tours de piste',k:'fdiv',f:[[7,8],[1,6]],t:['Un athlète court 7/8 km. Chaque tour de piste mesure 1/6 km.','Combien de tours a-t-il effectué ?'],c:'Il a effectué # tours (soit 5,25 tours).'},
+ {n:'La farine : gâteaux',k:'fdiv',f:[[3,4],[1,8]],t:['On dispose de 3/4 kg de farine. Pour faire un gâteau, il faut 1/8 kg de farine.','Combien de gâteaux peut-on préparer avec cette quantité de farine ?'],c:'On peut préparer # gâteaux.'}];
+MAj(102,9,48,'Modéliser une situation avec des fractions (multiplication et division)','Une fraction d’une quantité : on multiplie. Le nombre de fois qu’une quantité « tient » dans une autre : on divise (on multiplie par l’inverse).',
+ [sel('s','Situation',zOpt(FS2,function(q){return q.n})),stp('e',3,0)],
+ '5/7 × 3/4 = 15/28 ; 7/9 ÷ 2/5 = 7/9 × 5/2 = 35/18 ; 4/5 ÷ 3/8 = 4/5 × 8/3. § Collège : 4/5 × 2/3 = 8/15, donc 8/15 des élèves prennent le bus|Amina : 8/3 ÷ 4/9 = 8/3 × 9/4 = 72/12 = 6 verres § La pizza : 3/8 × 2/5 ; la classe : 5/6 × 2/3 ; l’athlète : 7/8 ÷ 1/6. § La farine : 3/4 ÷ 1/8. § Pizza : 6/40 = 3/20 ; classe : 10/18 = 5/9 ; athlète : 7/8 × 6 = 42/8 = 21/4 = 5,25 tours ; farine : 3/4 × 8 = 6 gâteaux. § « Fraction d’une fraction » : multiplication.|« Combien de fois » : division, donc multiplication par l’inverse.|Je conclus avec une phrase et l’unité.',
+ function(S,V){var r=zSit(FS2[+V.s],+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 48-49'});
+
+
+/* ================= DÉCIMAUX ================= */
+function zD3(x){var s=(Math.round(x*1000)/1000).toFixed(3),p=s.split('.');return [p[0],p[1]]}
+var ZP1D=[[3.45,3.5],[12.07,12.7],[0.58,0.6],[4.205,4.21],[9.9,9.09],[15.36,15.360],[2.304,2.34],[0.45,0.054]];
+function zCmpInit(V,k){if(k==='p'){var q=ZP1D[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}}
+MAj(103,1,56,'Comparer des nombres décimaux','Pour comparer deux décimaux, on compare d’abord les parties entières ; si elles sont égales, on compare les dixièmes, puis les centièmes, puis les millièmes.',
+ [sel('p','Exemples',zOpt(ZP1D,function(q){return N(q[0])+' et '+N(q[1])})),sl('a','Nombre a',0,30,3.45,0.001),sl('b','Nombre b',0,30,3.5,0.001),stp('e',2,0)],
+ 'Un nombre décimal a une partie entière et une partie décimale : 3,45 = 3 unités + 4 dixièmes + 5 centièmes. § 3,45 et 3,5 : parties entières égales (3) ; dixièmes : 4 < 5, donc 3,45 < 3,5|On peut écrire 3,5 = 3,50 : 45 centièmes < 50 centièmes § Comparer 12,07 et 12,7 ; 0,58 et 0,6. § Comparer 4,205 et 4,21 ; 9,9 et 9,09 ; 2,304 et 2,34. § 12,07 < 12,7 ; 0,58 < 0,6 ; 4,205 < 4,21 ; 9,9 > 9,09 ; 2,304 < 2,34. § On compare les parties entières, puis les dixièmes, puis les centièmes…|Ajouter des zéros à droite de la partie décimale ne change pas le nombre.|3,5 = 3,50 > 3,45.',
+ function(S,V){var a=+V.a,b=+V.b,e=+V.e,A=zD3(a),B=zD3(b),s='',cols=['Partie entière','','dixièmes','centièmes','millièmes'],xs=[160,250,320,430,540],i,col=-1,cmp=a<b?'<':a>b?'>':'=';
+  var ai=[A[0],',',A[1][0],A[1][1],A[1][2]],bi=[B[0],',',B[1][0],B[1][1],B[1][2]],ci=[0,1,2,3,4];
+  if(A[0]!==B[0])col=0;else for(i=0;i<3;i++)if(A[1][i]!==B[1][i]){col=2+i;break}
+  var wd=[110,24,80,80,80],x0=[90,210,250,340,430];
+  s+=R(90,22,420,40,'var(--bn)',ENC,0,1.5);
+  [[145,'Partie entière'],[290,'dixièmes'],[380,'centièmes'],[470,'millièmes']].forEach(function(c){s+=T(c[0],48,c[1],{s:13,b:1,f:ZC[0]})});
+  [[a,ai,120],[b,bi,190]].forEach(function(r){s+=T(60,r[2]+8,r[0]===a&&r[2]===120?'a':'b',{s:20,b:1,f:ZC[1]});
+   r[1].forEach(function(d,j){var hi=e>=1&&j===col;s+=(hi?R(x0[j]-2,r[2]-22,j===0?110:j===1?24:80,44,'rgba(239,159,39,.25)',ZC[3],0,2):'')+T(x0[j]+(j===0?55:j===1?12:40),r[2]+8,d,{s:28,b:1,f:j===1?ZC[1]:null})})});
+  s+=T(560,150,N(a)+' '+cmp+' '+N(b),{s:22,b:1,f:e>=2?ZC[2]:'var(--ts)'});
+  if(e>=2)s=s.replace(T(560,150,N(a)+' '+cmp+' '+N(b),{s:22,b:1,f:ZC[2]}),'')+T(340,296,N(a)+' '+cmp+' '+N(b),{s:30,b:1,f:ZC[2]});
+  else s=s.replace(T(560,150,N(a)+' '+cmp+' '+N(b),{s:22,b:1,f:'var(--ts)'}),'');
+  var why=col<0?'Les deux nombres sont égaux.':'On compare les '+(col===0?'parties entières':['dixièmes','centièmes','millièmes'][col-2])+' : '+(col===0?A[0]+' et '+B[0]:A[1][col-2]+' et '+B[1][col-2])+'.';
+  if(e>=1)s+=zTxt(30,238,why,92,{s:15,b:1,f:ZC[1]});
+  s+=T(30,346,'Les zéros à droite sont possibles : '+N(a)+' = '+(Math.round(a*1000)/1000).toFixed(3).replace('.',',')+' ; '+N(b)+' = '+(Math.round(b*1000)/1000).toFixed(3).replace('.',','),{a:'start',s:13,f:'var(--ts)'});
+  return {svg:s,m:[['a',N(a)],['b',N(b)],['Comparaison',e>=2?N(a)+' '+cmp+' '+N(b):'?']],st:e>=2?[N(a)+' '+cmp+' '+N(b),'ok']:['Étape '+(e+1)+' sur 3.','info']}},
+ {lv:'Livret « Prêt à réussir », p. 56-57',init:function(S,V){},change:function(S,V,k){zCmpInit(V,k)}});
+
+/* additions / soustractions de décimaux */
+function zDecPose(P){return function(S,V){var r=zPose(+V.a,+V.b,V.op,+V.e);return {svg:r.svg,m:r.m,st:r.st}}}
+function zDecInit(V,k,P){if(k==='p'&&P){var q=P[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1]);snapIn(V,'op',q[2])}var r=zPose(+V.a,+V.b,V.op,0);zMax(V,'e',r.K)}
+var ZP2D=[[42.35,21.6,'+'],[85.64,53.21,'-'],[23.4,15.62,'+'],[56.7,32.5,'+'],[78.9,45.31,'-'],[63.25,21.04,'-'],[12.3,5.45,'+'],[40.5,12.1,'-']];
+MAj(103,2,58,'Additionner et soustraire des décimaux (sans retenue)','On aligne les virgules, on complète avec des zéros si besoin, on calcule colonne par colonne et on place la virgule dans le résultat sous celles des nombres.',
+ [sel('p','Exemples du livret',zOpt(ZP2D,function(q){return N(q[0])+(q[2]==='+'?' + ':' − ')+N(q[1])})),sl('a','Premier nombre a',0,99.99,42.35,0.01),sl('b','Second nombre b',0,99.99,21.6,0.01),sel('op','Opération',[['+','Addition'],['-','Soustraction']],'+'),stp('e',3,0)],
+ '35,2 = 3 dizaines + 5 unités + 2 dixièmes ; 4,7 = 4,70. Compléter par des zéros aide à aligner. § 42,35 + 21,6 : j’écris 21,60 pour aligner les virgules|centièmes 5 + 0 = 5 ; dixièmes 3 + 6 = 9 ; unités 2 + 1 = 3 ; dizaines 4 + 2 = 6|je place la virgule : 42,35 + 21,6 = 63,95|85,64 − 53,21 = 32,43 § Poser et calculer 56,7 + 32,5 puis 78,9 − 45,31. § Poser 63,25 − 21,04 ; 12,3 + 5,45 ; 40,5 − 12,1. § 56,7 + 32,5 = 89,2 ; 78,9 − 45,31 = 33,59 ; 63,25 − 21,04 = 42,21 ; 12,3 + 5,45 = 17,75 ; 40,5 − 12,1 = 28,4. § On aligne les virgules, virgule sous virgule.|On complète avec des zéros si nécessaire.|On calcule comme avec les entiers et on place la virgule.',
+ zDecPose(),{lv:'Livret « Prêt à réussir », p. 58-59',init:function(S,V){zDecInit(V)},change:function(S,V,k){zDecInit(V,k,ZP2D)}});
+var ZP3D=[[29.48,32.25,'+'],[68.5,23.14,'-'],[67.45,25.9,'+'],[91.27,48.69,'-'],[38.6,45.78,'+'],[100,37.45,'-'],[7.8,4.75,'-'],[26.9,15.85,'+']];
+MAj(103,3,60,'Additionner et soustraire des décimaux (avec retenue)','Comme pour les entiers : retenue dans l’addition, emprunt dans la soustraction ; la virgule reste alignée dans toutes les lignes.',
+ [sel('p','Exemples du livret',zOpt(ZP3D,function(q){return N(q[0])+(q[2]==='+'?' + ':' − ')+N(q[1])})),sl('a','Premier nombre a',0,199.99,29.48,0.01),sl('b','Second nombre b',0,199.99,32.25,0.01),sel('op','Opération',[['+','Addition'],['-','Soustraction']],'+'),stp('e',4,0)],
+ '8 + 5 = 13 : j’écris 3 et je retiens 1 ; 12 − 7 : j’emprunte une dizaine. § 29,48 + 32,25 : centièmes 8 + 5 = 13, j’écris 3 et je retiens 1|dixièmes 4 + 2 + 1 = 7|unités 9 + 2 = 11, j’écris 1 et je retiens 1|dizaines 2 + 3 + 1 = 6 : 29,48 + 32,25 = 61,73|68,5 − 23,14 : j’écris 68,50 ; 50 − 14 = 36 centièmes ; 68,50 − 23,14 = 45,36 § Calculer 38,6 + 45,78 et 100 − 37,45. § Calculer 7,8 − 4,75 ; 26,9 + 15,85 ; 91,27 − 48,69. § 38,6 + 45,78 = 84,38 ; 100 − 37,45 = 62,55 ; 7,8 − 4,75 = 3,05 ; 26,9 + 15,85 = 42,75 ; 91,27 − 48,69 = 42,58. § La virgule est toujours alignée sous les virgules.|Retenue : addition ; emprunt : soustraction.|On vérifie avec un calcul approché.',
+ zDecPose(),{lv:'Livret « Prêt à réussir », p. 60-62',init:function(S,V){zDecInit(V)},change:function(S,V,k){zDecInit(V,k,ZP3D)}});
+
+/* multiplication */
+var ZP4D=[[6.4,3.2],[8.15,6.4],[4.5,2.3],[12.6,3.5],[3.25,4.2],[7.8,0.6],[5.24,3],[9.7,1.5]];
+function zDMul(V){var a=+V.a,b=+V.b,da=zDec(a),db=zDec(b),A=Math.round(a*Math.pow(10,da)),B=Math.round(b*Math.pow(10,db));return {A:A,B:B,dd:da+db,h:N(a)+' × '+N(b)}}
+function zDMInit(V,k){if(k==='p'){var q=ZP4D[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}var m=zDMul(V);zMax(V,'e',zMul(m.A,m.B,0,'',m.dd).K)}
+MAj(103,4,63,'Multiplier des nombres décimaux','On multiplie comme si les nombres étaient entiers (sans virgule), puis on place la virgule : le produit a autant de chiffres après la virgule que les deux facteurs en ont ensemble.',
+ [sel('p','Exemples du livret',zOpt(ZP4D,function(q){return N(q[0])+' × '+N(q[1])})),sl('a','Facteur a',0.1,50,6.4,0.01),sl('b','Facteur b (2 chiffres au plus)',0.1,9.9,3.2,0.1),stp('e',4,0)],
+ '2,3 × 10 = 23 ; 0,5 × 4 = 2 : multiplier par un entier. § 6,4 × 3,2 : je calcule 64 × 32 = 2048|Les facteurs ont 1 + 1 = 2 chiffres après la virgule|je place la virgule : 6,4 × 3,2 = 20,48|8,15 × 6,4 : 815 × 64 = 52160 ; 2 + 1 = 3 chiffres après la virgule : 52,160 = 52,16 § Calculer 4,5 × 2,3 et 12,6 × 3,5. § Calculer 3,25 × 4,2 ; 7,8 × 0,6 ; 5,24 × 3 ; 9,7 × 1,5. § 4,5 × 2,3 = 10,35 ; 12,6 × 3,5 = 44,1 ; 3,25 × 4,2 = 13,65 ; 7,8 × 0,6 = 4,68 ; 5,24 × 3 = 15,72 ; 9,7 × 1,5 = 14,55. § On oublie les virgules et on multiplie les entiers.|On compte les chiffres après la virgule dans les deux facteurs.|On place la virgule dans le produit.',
+ function(S,V){var m=zDMul(V),r=zMul(m.A,m.B,+V.e,m.h,m.dd);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 63-64',init:function(S,V){zDMInit(V)},change:function(S,V,k){zDMInit(V,k)}});
+
+/* fraction <-> décimal */
+var ZP5D=[[46,40],[124,5],[77,28],[57,25],[6,32],[31,8],[109,20],[33,75],[901,25],[3,4],[9,5]];
+function zFDInit(V,k){if(k==='p'){var q=ZP5D[+V.p];snapIn(V,'a',q[0]);snapIn(V,'b',q[1])}zMax(V,'e',zDiv(+V.a,+V.b,4,0).K)}
+MAj(103,5,65,'Comparer une fraction et un nombre décimal','Une fraction a/b est le quotient de a par b : on divise le numérateur par le dénominateur pour obtenir son écriture décimale, puis on compare.',
+ [sel('p','Exemples du livret',zOpt(ZP5D,function(q){return q[0]+'/'+q[1]})),sl('a','Numérateur',1,999,46,1),sl('b','Dénominateur',2,99,40,1),sl('c','Décimal à comparer',0,99,1.3,0.01),stp('e',2,0)],
+ '3/4 = 3 ÷ 4 = 0,75 ; 1/2 = 0,5 ; 9/5 = 1,8. § 46/40 : 46 ÷ 40 = 1,15|46/40 = 23/20 = 115/100 = 1,15 et 1,15 < 1,3 donc 46/40 < 1,3|Pour comparer une fraction et un décimal : j’écris la fraction en écriture décimale puis je compare § Écrire 124/5 et 77/28 en écriture décimale. § 57/25 ; 6/32 ; 31/8 ; 109/20 ; 33/75 ; 901/25. § 124/5 = 24,8 ; 77/28 = 2,75 ; 57/25 = 2,28 ; 6/32 = 0,1875 ; 31/8 = 3,875 ; 109/20 = 5,45 ; 33/75 = 0,44 ; 901/25 = 36,04. § Une fraction est un quotient : a/b = a ÷ b.|On compare ensuite deux nombres décimaux.|Certaines fractions ont une écriture décimale infinie (ex. 1/3).',
+ function(S,V){var a=+V.a,b=+V.b,c=+V.c,r=zDiv(a,b,4,+V.e),q=a/b,cmp=q<c-1e-9?'<':q>c+1e-9?'>':'=';
+  var st=+V.e>=r.K?[a+'/'+b+' ≈ '+N(Math.round(q*10000)/10000)+' ; '+a+'/'+b+' '+cmp+' '+N(c),'ok']:r.st;
+  return {svg:r.svg,m:r.m.concat([['Valeur de la fraction',N(Math.round(q*10000)/10000)],['Comparée à '+N(c),a+'/'+b+' '+cmp+' '+N(c)]]),st:st}},
+ {lv:'Livret « Prêt à réussir », p. 65-66',init:function(S,V){zFDInit(V)},change:function(S,V,k){zFDInit(V,k)}});
+
+/* modéliser avec des décimaux */
+var DS1=[
+ {n:'Sarah et Aroua : lait (exemple)',k:'add',p:[3.75,1.45],u:'litres',t:['Sarah achète 3,75 litres de lait et Aroua en achète 1,45 litre.','Quelle quantité de lait ont-elles achetée en tout ?'],c:'Elles ont acheté # de lait.'},
+ {n:'Amine : le budget',k:'sub',tot:287,p:[157.3,89.85],u:'DH',t:['Amine a 287 DH. Il dépense 157,30 DH pour un livre et 89,85 DH pour un cahier.','Combien d’argent lui reste-t-il ?'],c:'Il lui reste # DH.'},
+ {n:'Le trajet : deux étapes',k:'add',p:[168.2,152.4],u:'km',t:['Hicham parcourt 168,2 km le matin et Hiba 152,4 km l’après-midi.','Leur objectif est de 319 km. Ont-ils atteint l’objectif ?'],c:'Ensemble, ils parcourent # (soit plus de 319 km : objectif atteint).'},
+ {n:'Brahim : l’huile',k:'sub',tot:20,p:[4.35,2.5],u:'litres',t:['Brahim a 20 litres d’huile. Il en utilise 4,35 litres puis 2,5 litres.','Quelle quantité d’huile lui reste-t-il ?'],c:'Il lui reste # d’huile.'},
+ {n:'Le câble',k:'add',p:[12.5,8.75],u:'m',t:['Un électricien utilise 12,5 m de câble pour une pièce et 8,75 m pour une autre.','Quelle longueur de câble a-t-il utilisée ?'],c:'Il a utilisé # de câble.'}];
+MAj(103,6,67,'Modéliser une situation avec des décimaux (addition et soustraction)','Je lis l’énoncé, je repère l’opération (total : addition ; reste : soustraction), je calcule en alignant les virgules, je conclus avec une phrase et l’unité.',
+ [sel('s','Situation',zOpt(DS1,function(q){return q.n})),stp('e',3,0)],
+ 'J’aligne les virgules : 3,75 + 1,45 ; 12,5 − 4,35 = 12,50 − 4,35. § Sarah et Aroua : 3,75 + 1,45 = 5,20 = 5,2 litres|Amine : 157,30 + 89,85 = 247,15 ; 287 − 247,15 = 39,85 DH § Hicham et Hiba : 168,2 + 152,4 = ? et comparer à 319. § Brahim : 20 − 4,35 − 2,5. § Hicham et Hiba : 320,6 km ≥ 319, objectif atteint ; Brahim : 13,15 litres. § Total : addition ; reste : soustraction.|On aligne les virgules.|On conclut avec une phrase et l’unité.',
+ function(S,V){var r=zSit(DS1[+V.s],+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 67-69'});
+var DS2=[
+ {n:'Le bidon d’eau',k:'div',g:[14.8,2],u:'litres',t:['Un bidon contient 14,8 litres d’eau. On le partage en 2 parts égales.','Quelle quantité d’eau y a-t-il dans chaque part ?'],c:'Chaque part contient # d’eau.'},
+ {n:'Le câble partagé',k:'div',g:[24.9,3],u:'m',t:['Un câble de 24,9 m est coupé en 3 morceaux égaux.','Quelle est la longueur de chaque morceau ?'],c:'Chaque morceau mesure #.'},
+ {n:'Rajaa : le ruban',k:'div',g:[18.6,3],u:'m',t:['Rajaa a 18,6 m de ruban qu’elle partage en 3 parties égales.','Quelle est la longueur de chaque partie ?'],c:'Chaque partie mesure #.'},
+ {n:'Nada : le tissu',k:'custom',mod:'Prix du mètre 3,5 DH ; longueur 7,30 m. Opération choisie : multiplication 3,5 × 7,3.',calc:['35 × 73 = 2555 ; 2 chiffres après la virgule : 3,5 × 7,3 = 25,55'],r:25.55,u:'DH',t:['Nada achète 7,30 m de tissu à 3,5 DH le mètre.','Quel est le prix à payer ?'],c:'Nada doit payer # DH.'},
+ {n:'Le ciment',k:'custom',mod:'4,8 sacs de 24,5 kg. Opération choisie : multiplication 24,5 × 4,8.',calc:['245 × 48 = 11760 ; 2 chiffres après la virgule : 24,5 × 4,8 = 117,6'],r:117.6,u:'kg',t:['Un maçon utilise 4,8 sacs de ciment de 24,5 kg chacun.','Quelle est la masse de ciment utilisée ?'],c:'Il utilise # de ciment.'},
+ {n:'Le trajet en bus',k:'custom',mod:'3,8 km par trajet ; 4,5 trajets. Opération choisie : multiplication 3,8 × 4,5.',calc:['38 × 45 = 1710 ; 2 chiffres après la virgule : 3,8 × 4,5 = 17,1'],r:17.1,u:'km',t:['Un bus fait un trajet de 3,8 km. Il fait 4,5 fois ce trajet.','Quelle distance parcourt-il ?'],c:'Il parcourt #.'}];
+MAj(103,7,70,'Modéliser une situation avec des décimaux (multiplication et division)','Partager en parts égales : division. Répéter une quantité (prix, masse, longueur) : multiplication. On place correctement la virgule et on conclut avec l’unité.',
+ [sel('s','Situation',zOpt(DS2,function(q){return q.n})),stp('e',3,0)],
+ '14,8 ÷ 2 = 7,4 ; 3,5 × 7 = 24,5 ; 2,4 × 0,5. § Bidon : 14,8 ÷ 2 = 7,4 litres|Câble : 24,9 ÷ 3 = 8,3 m|Nada : 3,5 × 7,30 = 25,55 DH § Rajaa : 18,6 ÷ 3. § Ciment : 24,5 × 4,8 ; trajet : 3,8 × 4,5. § Rajaa : 6,2 m ; ciment : 117,6 kg ; trajet : 17,1 km. § Partager : division.|Répéter : multiplication.|Je conclus avec une phrase et l’unité.',
+ function(S,V){var r=zSit(DS2[+V.s],+V.e);return {svg:r.svg,m:r.m,st:r.st}},{lv:'Livret « Prêt à réussir », p. 70-71'});
+
+
+/* ================= EXERCICES, TESTS, QUIZ ================= */
+function zq(t,q,ans,steps,rep,tol){return {t:t,q:q,num:{ans:ans,tol:tol||0},steps:steps,rep:rep}}
+function zop(a,op,b,tol,t){var r=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b;r=Math.round(r*100000)/100000;
+ return zq(t||'Calcul',N(a)+' '+op+' '+N(b)+' = ?',r,['Je pose l’opération '+N(a)+' '+op+' '+N(b)+(tol?' en alignant les virgules.':'.'),'Je calcule colonne par colonne.',N(a)+' '+op+' '+N(b)+' = '+N(r)+'.'],N(r),tol)}
+function zeu(D,d,t){var q=Math.floor(D/d),r=D-q*d;return zq(t||'Division euclidienne',D+' ÷ '+d+' : quel est le '+'quotient entier ?',q,['Je cherche le plus grand multiple de '+d+' inférieur ou égal à '+D+'.',d+' × '+q+' = '+(d*q)+' et '+d+' × '+(q+1)+' = '+(d*(q+1))+'.','Quotient '+q+', reste '+r+' : '+D+' = '+d+' × '+q+(r?' + '+r:'')+'.'],String(q)+(r?' (reste '+r+')':''))}
+function zer(D,d){var q=Math.floor(D/d),r=D-q*d;return zq('Reste de la division','Quel est le reste de la division euclidienne de '+D+' par '+d+' ?',r,['Je calcule le quotient entier : '+q+'.',d+' × '+q+' = '+(d*q)+'.',D+' − '+(d*q)+' = '+r+'.'],String(r))}
+function zfr(a,b,c,d,op,t){var n,m;
+ if(op==='+'){n=a*d+c*b;m=b*d}else if(op==='−'){n=a*d-c*b;m=b*d}else if(op==='×'){n=a*c;m=b*d}else{n=a*d;m=b*c}
+ var rd=zRed(n,m),fs=zFs(n,m);
+ return zq(t||'Calcul avec des fractions',a+'/'+b+' '+op+' '+c+'/'+d+' = ? (écrire une fraction ou un décimal)',n/m,
+  [op==='+'||op==='−'?'Je réduis au même dénominateur puis '+(op==='+'?'j’additionne':'je soustrais')+' les numérateurs.':op==='×'?'Je multiplie les numérateurs entre eux et les dénominateurs entre eux.':'Diviser par '+c+'/'+d+', c’est multiplier par '+d+'/'+c+'.',
+   'Calcul : '+(op==='×'?a+' × '+c+' sur '+b+' × '+d:op==='÷'?a+' × '+d+' sur '+b+' × '+c:n+' sur '+m)+'.','Résultat : '+fs+'.'],fs,0.0006)}
+
+/* ---- Entiers ---- */
+exoSet(101,'cons',[
+ zop(354,'+',187),zop(483,'−',195),zop(358,'×',4),zop(236,'×',25),zop(345,'×',28),zeu(371,4),zeu(715,35),zeu(809,51),
+ zq('Prix total','Une société achète 15 imprimantes à 450 DH chacune et 12 bureaux à 950 DH chacun. Quel est le prix total (en DH) ?',18150,['15 × 450 = 6 750.','12 × 950 = 11 400.','6 750 + 11 400 = 18 150.'],'18 150 DH'),
+ zq('Division décimale','Quel est le quotient décimal de 327 ÷ 6 ?',54.5,['327 ÷ 6 : 54, reste 3.','Je place la virgule : 30 ÷ 6 = 5.','Quotient : 54,5.'],'54,5',0.001)]);
+exoSet(101,'defi',[
+ {t:'Addition',q:'584 + 137 = ?',choix:['721','711','731','621'],ok:0,steps:['Unités 4 + 7 = 11, je retiens 1.','Dizaines 8 + 3 + 1 = 12, je retiens 1.','Centaines 5 + 1 + 1 = 7 : 721.'],rep:'721'},
+ {t:'Soustraction',q:'843 − 327 = ?',choix:['516','526','524','616'],ok:0,steps:['13 − 7 = 6 ; 3 − 2 = 1 ; 8 − 3 = 5.','843 − 327 = 516.'],rep:'516'},
+ {t:'Multiplication',q:'527 × 8 = ?',choix:['4 216','4 116','4 206','3 216'],ok:0,steps:['7 × 8 = 56.','20 × 8 = 160 ; 500 × 8 = 4 000.','56 + 160 + 4 000 = 4 216.'],rep:'4 216'},
+ {t:'Multiplication à deux chiffres',q:'45 × 36 = ?',choix:['1 620','1 520','1 720','1 260'],ok:0,steps:['45 × 6 = 270.','45 × 30 = 1 350.','270 + 1 350 = 1 620.'],rep:'1 620'},
+ zeu(168,3,'Division'),zer(438,24),zq('Soustractions successives','145 − 59 − 48 = ?',38,['145 − 59 = 86.','86 − 48 = 38.'],'38'),
+ zq('Calcul de total','8 × 45 + 7 × 63 = ?',801,['8 × 45 = 360.','7 × 63 = 441.','360 + 441 = 801.'],'801'),
+ zeu(816,34),zq('Quotient décimal','369 ÷ 25 = ?',14.76,['369 ÷ 25 : 14, reste 19.','190 ÷ 25 = 7, reste 15 ; 150 ÷ 25 = 6.','Quotient : 14,76.'],'14,76',0.001),
+ zq('Calcul mixte','54 × 12 + 25 × 8 = ?',848,['54 × 12 = 648.','25 × 8 = 200.','648 + 200 = 848.'],'848')]);
+quiz(101,[
+ ['Dans 472, quel est le chiffre des dizaines ?','7','4','2','47','472 = 4 centaines + 7 dizaines + 2 unités.'],
+ ['268 + 374 = ?','642','632','542','652','8 + 4 = 12, je retiens 1 ; 6 + 7 + 1 = 14 ; 2 + 3 + 1 = 6.'],
+ ['752 − 438 = ?','314','324','414','320','12 − 8 = 4 ; 4 − 3 = 1 ; 7 − 4 = 3.'],
+ ['54 × 6 = ?','324','304','334','264','4 × 6 = 24 ; 5 × 6 = 30 ; 30 + 2 = 32 ; résultat 324.'],
+ ['Pour multiplier par 45, on multiplie par 5 puis par :','40 (en décalant d’un rang)','4 sans décalage','50','45','Le chiffre des dizaines vaut 4 dizaines = 40.'],
+ ['La division euclidienne de 195 par 4 donne :','quotient 48, reste 3','quotient 49, reste 1','quotient 48, reste 4','quotient 47, reste 7','195 = 4 × 48 + 3.'],
+ ['Dans une division euclidienne, le reste est toujours :','plus petit que le diviseur','plus grand que le diviseur','égal au quotient','nul','Le reste est strictement inférieur au diviseur.'],
+ ['516 ÷ 16 = ?','32,25','32,5','31,25','33,25','516 = 16 × 32,25.'],
+ ['Pour un « total », on utilise en général :','une addition','une soustraction','une division','aucune opération','On rassemble des quantités : addition.'],
+ ['Pour 12 groupes de 15 élèves, on calcule :','12 × 15','12 + 15','15 − 12','15 ÷ 12','Des groupes identiques : multiplication.']]);
+
+/* ---- Fractions ---- */
+exoSet(102,'cons',[
+ zq('Fraction équivalente','Par quel nombre faut-il multiplier le numérateur et le dénominateur de 3/4 pour obtenir 15/20 ?',5,['4 × 5 = 20.','Le dénominateur a été multiplié par 5, donc le numérateur aussi : 3 × 5 = 15.'],'5'),
+ zfr(4,9,2,9,'+'),zfr(5,7,8,21,'−'),zfr(7,8,4,5,'+'),zfr(5,6,4,9,'−'),zfr(7,8,4,5,'×'),zfr(5,6,4,7,'÷'),zfr(2,5,1,6,'−'),
+ zq('Fraction d’une fraction','Mon ami reçoit les 2/5 de ma part, qui est les 3/8 d’une pizza. Quelle fraction de la pizza reçoit-il ?',3/20,['Je multiplie : 2/5 × 3/8.','2 × 3 = 6 et 5 × 8 = 40, soit 6/40.','6/40 = 3/20.'],'3/20',0.0006),
+ zq('Verres','Combien de verres de 4/9 litre peut-on remplir avec 8/3 litres ?',6,['8/3 ÷ 4/9 = 8/3 × 9/4.','72/12 = 6.'],'6')]);
+exoSet(102,'defi',[
+ zq('Équivalence','Compléter : 3/8 = …/40.',15,['40 = 8 × 5.','Numérateur : 3 × 5 = 15.'],'15/40'),
+ zfr(5,12,1,8,'−','Soustraction'),zfr(5,7,2,3,'+','Addition'),zfr(5,14,3,4,'+','Addition'),zfr(9,8,5,6,'−','Soustraction'),
+ zfr(3,11,5,4,'×','Produit'),zfr(7,8,4,9,'÷','Quotient'),zfr(11,18,5,6,'÷','Quotient'),
+ zq('Le peintre','Un peintre doit peindre 19/20 d’un mur ; il peint 2/5 puis 1/4 du mur. Quelle fraction lui reste-t-il à peindre ?',0.3,['2/5 = 8/20 et 1/4 = 5/20.','19/20 − 8/20 − 5/20 = 6/20.','6/20 = 3/10.'],'3/10',0.0006),
+ zq('Athlète','Un athlète court 7/8 km ; un tour mesure 1/6 km. Combien de tours effectue-t-il ?',5.25,['7/8 ÷ 1/6 = 7/8 × 6.','42/8 = 21/4 = 5,25.'],'21/4 = 5,25 tours',0.001)]);
+quiz(102,[
+ ['Dans 5/9, le dénominateur est :','9','5','14','45','Le dénominateur est le nombre total de parts égales.'],
+ ['Quelle fraction est équivalente à 2/3 ?','4/6','3/2','2/6','5/6','On multiplie les deux termes par 2.'],
+ ['Réduire 3/4 et 5/6 au même dénominateur donne :','9/12 et 10/12','3/12 et 5/12','6/8 et 10/12','15/20 et 10/12','12 est le plus petit multiple commun de 4 et 6.'],
+ ['4/9 + 2/9 = ?','2/3','6/18','8/9','1/3','On additionne les numérateurs : 6/9 = 2/3.'],
+ ['5/7 + 2/3 = ?','29/21','7/10','7/21','10/21','15/21 + 14/21 = 29/21.'],
+ ['5/12 − 1/8 = ?','7/24','4/4','4/12','1/3','10/24 − 3/24 = 7/24.'],
+ ['5/7 × 2/3 = ?','10/21','7/10','7/21','10/10','5 × 2 = 10 et 7 × 3 = 21.'],
+ ['L’inverse de 3/7 est :','7/3','3/7','−3/7','10/7','On échange numérateur et dénominateur.'],
+ ['5/8 ÷ 3/7 = ?','35/24','15/56','8/5','24/35','5/8 × 7/3 = 35/24.'],
+ ['« 2/3 de 3/4 » se calcule par :','une multiplication','une addition','une soustraction','une comparaison','Prendre une fraction d’une quantité : multiplier.']]);
+
+/* ---- Décimaux ---- */
+exoSet(103,'cons',[
+ zop(42.35,'+',21.6,1),zop(85.64,'−',53.21,1),zop(29.48,'+',32.25,1),zop(68.5,'−',23.14,1),zop(6.4,'×',3.2,1),zop(8.15,'×',6.4,1),
+ zq('Fraction et décimal','Écrire 77/28 sous forme décimale.',2.75,['77 ÷ 28.','77 ÷ 28 = 2,75.'],'2,75',0.001),
+ zq('Fraction et décimal','Écrire 6/32 sous forme décimale.',0.1875,['6 ÷ 32 = 0,1875.'],'0,1875',0.0001),
+ zq('Le budget d’Amine','Amine a 287 DH. Il dépense 157,30 DH puis 89,85 DH. Combien lui reste-t-il (DH) ?',39.85,['157,30 + 89,85 = 247,15.','287 − 247,15 = 39,85.'],'39,85 DH',0.001),
+ zq('Prix du tissu','Nada achète 7,30 m de tissu à 3,5 DH le mètre. Quel est le prix (DH) ?',25.55,['7,30 × 3,5 = 25,55.'],'25,55 DH',0.001)]);
+exoSet(103,'defi',[
+ zop(127.04,'+',52.6,1,'Addition'),zop(58.47,'+',86.95,1,'Addition'),zop(84.72,'−',39.54,1,'Soustraction'),zop(49.52,'×',7,1,'Multiplication'),zop(24.7,'×',6.9,1,'Multiplication'),
+ zop(174.96,'−',43.42,1,'Soustraction'),zq('Fraction','Écrire 3/4 sous forme décimale.',0.75,['3 ÷ 4 = 0,75.'],'0,75',0.001),zop(79.75,'+',15.24,1,'Addition'),
+ zq('Fraction','Écrire 9/5 sous forme décimale.',1.8,['9 ÷ 5 = 1,8.'],'1,8',0.001),zop(19.4,'−',6.85,1,'Soustraction'),
+ zq('Soustractions successives','150 − 78,78 − 45,25 = ?',25.97,['78,78 + 45,25 = 124,03.','150 − 124,03 = 25,97.'],'25,97',0.001),zop(13.6,'÷',4,1,'Division'),zop(7.5,'×',68.7,1,'Multiplication')]);
+quiz(103,[
+ ['Quelle comparaison est vraie ?','3,45 < 3,5','3,45 > 3,5','3,45 = 3,5','3,5 < 3,45','45 centièmes < 50 centièmes.'],
+ ['Quel nombre est le plus grand ?','9,9','9,09','9,009','9,0','9,9 = 9,90 > 9,09.'],
+ ['4,7 est égal à :','4,70','4,07','47','0,47','On peut ajouter un zéro à droite de la partie décimale.'],
+ ['42,35 + 21,6 = ?','63,95','63,41','44,51','64,95','42,35 + 21,60 = 63,95.'],
+ ['85,64 − 53,21 = ?','32,43','32,53','138,85','31,43','On aligne les virgules : 32,43.'],
+ ['29,48 + 32,25 = ?','61,73','51,73','61,63','62,73','Avec retenues : 61,73.'],
+ ['Pour 6,4 × 3,2, le produit des entiers est :','2048','204,8','20,48','64 + 32','64 × 32 = 2048, puis 2 décimales : 20,48.'],
+ ['6,4 × 3,2 = ?','20,48','204,8','2,048','19,2','Deux chiffres après la virgule dans les facteurs.'],
+ ['3/4 en écriture décimale :','0,75','0,34','3,4','1,33','3 ÷ 4 = 0,75.'],
+ ['Pour partager 14,8 L en 2 parts égales, on calcule :','14,8 ÷ 2 = 7,4','14,8 × 2','14,8 − 2','14,8 + 2','Partager en parts égales : division.']]);
+
 
 /* ================= Leçon 1 : Introduction aux nombres négatifs ================= */
 chap(1,'Introduction aux nombres négatifs','Reconnaître les nombres positifs et négatifs, les placer sur une droite graduée, utiliser la valeur absolue et comparer.');
@@ -1132,7 +1773,8 @@ function pnum(v){v=String(v).replace(/\s/g,'').replace(/[−–—]/g,'-').repla
 (function(){
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-var GR=[['Période 1','Nombres relatifs','Nombres négatifs, addition, soustraction, multiplication et division.',1,3],
+var GR=[['Prêt à réussir','Activités de début d’année','Remise à niveau en trois domaines : entiers, fractions et décimaux, avec les parcours P1, P2 et P3 du livret.',101,103,'PR'],
+ ['Période 1','Nombres relatifs','Nombres négatifs, addition, soustraction, multiplication et division.',1,3],
  ['Période 2','Calcul littéral','Expressions littérales, opérations et équations du premier degré.',4,6],
  ['Période 3','Géométrie plane','Concepts de base de la géométrie et isométries.',7,8],
  ['Période 4','Espace et fonctions','Solides, droites et plans, volumes, fonctions et proportionnalité.',9,12],
@@ -1142,13 +1784,15 @@ function items(c){return ACT.filter(function(a){return a.ch===+c})}
 function xitems(c,s){return EXO.filter(function(a){return a.ch===+c&&a.set===s})}
 function allA(){return ACT.concat(EXO)}
 function byId(id){return allA().filter(function(a){return a.id===id})[0]}
-function CHn(c){return CH[+c-1]}
+function CHn(c){return CH.filter(function(x){return x.n===+c})[0]}
+function ci(){return CH.findIndex(function(x){return String(x.n)===cur})}
+function lblDefi(c){return CHn(c).test?'🎯 Test de fin de domaine':'🏆 Défis'}
 function ats(){return CH.map(function(c){return String(c.n)})}
 function seq(){var r=[];CH.forEach(function(c){r=r.concat(items(c.n),xitems(c.n,'cons'),xitems(c.n,'defi'))});return r}
-function num(c){return +c}
-function lab(c){return 'Chapitre '+num(c)}
+function num(c){var h=CHn(c);return h&&h.lbl?h.lbl:+c}
+function lab(c){var h=CHn(c);return h&&h.lab?h.lab:'Chapitre '+num(c)}
 function perOf(n){for(var i=0;i<GR.length;i++)if(n>=GR[i][3]&&n<=GR[i][4])return i;return 0}
-function nav(){var pc=cur?perOf(+cur):-1;$('atnav').innerHTML=CH.map(function(c){var pi=perOf(c.n),g=GR[pi],h='';if(g[3]===c.n)h='<button type="button" class="grp p'+pi+(pi===pc?' on':'')+'" data-per="'+pi+'" title="'+g[0]+' : '+esc(g[2])+' (ouvrir le chapitre '+g[3]+')"><span class="pl-f">'+g[0]+'</span><span class="pl-s">P'+(pi+1)+'</span></button>';return h+'<button class="pp p'+pi+(String(c.n)===cur?' on':'')+'" data-at="'+c.n+'" title="'+lab(c.n)+' : '+esc(c.title)+'"'+(String(c.n)===cur?' aria-current="page"':'')+'>'+num(c.n)+'</button>'}).join('');var o=$('atnav').querySelector('button[data-at].on');if(o)try{o.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
+function nav(){var pc=cur?perOf(+cur):-1;$('atnav').innerHTML=CH.map(function(c){var pi=perOf(c.n),g=GR[pi],h='';if(g[3]===c.n)h='<button type="button" class="grp p'+pi+(pi===pc?' on':'')+'" data-per="'+pi+'" title="'+g[0]+' : '+esc(g[2])+' (ouvrir le chapitre '+g[3]+')"><span class="pl-f">'+g[0]+'</span><span class="pl-s">'+(g[5]||'P'+pi)+'</span></button>';return h+'<button class="pp p'+pi+(String(c.n)===cur?' on':'')+'" data-at="'+c.n+'" title="'+lab(c.n)+' : '+esc(c.title)+'"'+(String(c.n)===cur?' aria-current="page"':'')+'>'+num(c.n)+'</button>'}).join('');var o=$('atnav').querySelector('button[data-at].on');if(o)try{o.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
 function stop(){document.documentElement.classList.remove('insim');A=null;if(raf){cancelAnimationFrame(raf);raf=null}}
 function hash(h){try{history.replaceState(null,'','#'+h)}catch(e){}}
 function best(c){try{var v=localStorage.getItem('m1ac-q2-'+c);return v?' · '+v+' %':''}catch(e){return ''}}
@@ -1156,15 +1800,15 @@ function curA(){return curId&&byId(curId)}
 function subnav(){var ca=curA(),k=xitems(cur,'cons'),d=xitems(cur,'defi');
  $('prnav').innerHTML=items(cur).map(function(x){return '<button data-id="'+x.id+'"'+(x.id===curId?' class="on"':'')+'>'+esc(x.title)+'</button>'}).join('')
  +(k.length?'<button data-id="'+k[0].id+'"'+(ca&&ca.set==='cons'?' class="on"':'')+'>📝 Consolidation</button>':'')
- +(d.length?'<button data-id="'+d[0].id+'"'+(ca&&ca.set==='defi'?' class="on"':'')+'>🏆 Défis</button>':'')
+ +(d.length?'<button data-id="'+d[0].id+'"'+(ca&&ca.set==='defi'?' class="on"':'')+'>'+lblDefi(cur)+'</button>':'')
  +'<button class="qz'+(curId==='quiz-'+cur?' on':'')+'" data-quiz="'+cur+'">✔ Quiz'+best(cur)+'</button>';
- var xn=$('exnav');if(ca&&ca.exo){var L2=xitems(cur,ca.set);xn.innerHTML='<span style="align-self:center;font-size:13px;color:var(--ts);margin-right:4px">'+(ca.set==='cons'?'Consolidation :':'Défis :')+'</span>'+L2.map(function(x){return '<button data-id="'+x.id+'"'+(x.id===curId?' class="on"':'')+'>'+x.n+'</button>'}).join('');xn.style.display=''}else xn.style.display='none'}
+ var xn=$('exnav');if(ca&&ca.exo){var L2=xitems(cur,ca.set);xn.innerHTML='<span style="align-self:center;font-size:13px;color:var(--ts);margin-right:4px">'+(ca.set==='cons'?'Consolidation :':(CHn(cur).test?'Test :':'Défis :'))+'</span>'+L2.map(function(x){return '<button data-id="'+x.id+'"'+(x.id===curId?' class="on"':'')+'>'+x.n+'</button>'}).join('');xn.style.display=''}else xn.style.display='none'}
 function openAt(c,id){cur=String(c);nav();var it=items(cur);
  $('home').style.display='none';$('athead').style.display='';$('prnav').style.display='';$('matbox').style.display='none';
  $('atbadge').textContent=num(cur);$('attitle').textContent=lab(cur)+' : '+CHn(cur).title;$('atobj').textContent='Objectif : '+CHn(cur).obj;
  var tg=id&&byId(id);open(tg&&tg.ch===+cur?tg:it[0])}
 function goHome(){stop();cur='';curId=null;nav();['quiz','proj','athead','prnav','exnav','matbox'].forEach(function(i){$(i).style.display='none'});
- var h='<div class="hero"><h1>Simulateur interactif · Mathématiques 1AC</h1><p>Simulateur interactif pour animer les séances de mathématiques : on manipule, on observe, on calcule et on conclut. Une activité par tâche du livret, avec la démarche explicite : Je me prépare, J’étudie l’exemple, Je m’entraîne en binôme, puis seul.</p><div class="hs"><div><b>'+CH.length+'</b><span>chapitres</span></div><div><b>'+ACT.length+'</b><span>activités</span></div><div><b>'+EXO.length+'</b><span>exercices et défis</span></div><div><b>'+Object.keys(QZ).reduce(function(n,k){return n+QZ[k].length},0)+'</b><span>questions de quiz</span></div></div>'+(errList().length?'<p style="margin-top:10px"><button type="button" class="pdfb" data-errall="1">↻ Réviser mes erreurs ('+errList().length+')</button></p>':'')+'<p style="margin-top:12px;font-size:13px">'+esc(COLLEGE)+' · Réalisé par '+esc(AUTEUR)+'.</p></div>';
+ var h='<div class="hero"><h1>Simulateur interactif · Mathématiques 1AC</h1><p>Simulateur interactif pour animer les séances de mathématiques : on manipule, on observe, on calcule et on conclut. Une activité par tâche du livret, avec la démarche explicite : Je me prépare, J’étudie l’exemple, Je m’entraîne en binôme, puis seul. La section « Prêt à réussir » (entiers, fractions, décimaux) ouvre l’année ; les leçons 1 à 13 suivent.</p><div class="hs"><div><b>'+CH.length+'</b><span>chapitres</span></div><div><b>'+ACT.length+'</b><span>activités</span></div><div><b>'+EXO.length+'</b><span>exercices et défis</span></div><div><b>'+Object.keys(QZ).reduce(function(n,k){return n+QZ[k].length},0)+'</b><span>questions de quiz</span></div></div>'+(errList().length?'<p style="margin-top:10px"><button type="button" class="pdfb" data-errall="1">↻ Réviser mes erreurs ('+errList().length+')</button></p>':'')+'<p style="margin-top:12px;font-size:13px">'+esc(COLLEGE)+' · Réalisé par '+esc(AUTEUR)+'.</p></div>';
  GR.forEach(function(g,gi){h+='<section class="hsec p'+gi+'"><h2>'+g[0]+' <span style="font-weight:400;font-size:13px;color:var(--ts)">· '+g[1]+'</span></h2><p>'+g[2]+'</p><div class="hgrid">'+CH.filter(function(c){return c.n>=g[3]&&c.n<=g[4]}).map(function(c){var n=items(c.n).length,x=xitems(c.n,'cons').length+xitems(c.n,'defi').length;return '<button class="hcard" data-hat="'+c.n+'"><span class="n">'+num(c.n)+'</span><span><h3>'+esc(c.title)+'</h3><p>'+esc(c.obj)+'</p><small>'+n+' activité'+(n>1?'s':'')+(x?' · '+x+' exercices/défis':'')+' · quiz →</small></span></button>'}).join('')+'</div></section>'});
  $('home').innerHTML=h+'<p class="hfoot">Mathématiques 1AC · '+esc(COLLEGE)+' · '+esc(AUTEUR)+'</p>';$('home').style.display='';hash('accueil');mvUi();window.scrollTo(0,0)}
 function ficheHTML(a){function ph(t,x){return '<div class="ph"><b>'+t+'</b><span>'+x+'</span></div>'}
@@ -1182,7 +1826,7 @@ function open(a){stop();document.documentElement.classList.add('insim');curId=a.
   else hc+='<div><label for="in_'+i.k+'">'+esc(i.l)+' : <span id="iv_'+i.k+'">'+String(i.val).replace('.',',')+'</span> '+esc(i.u||'')+'</label><input type="range" id="in_'+i.k+'" data-k="'+i.k+'" min="'+i.min+'" max="'+i.max+'" step="'+(i.step||1)+'" value="'+i.val+'"></div>'});
  $('pbtns').innerHTML=hb;$('pbtns').style.display=hb?'flex':'none';$('pctl').innerHTML=hc;$('pctl').style.display=hc?'grid':'none';
  applyVis();$('psim').innerHTML='<button type="button" id="breset">↺ Recommencer</button>';
- $('pdesc').textContent=(a.exo?(a.q||'')+(a.src?' ('+a.src+')':''):a.desc+' (Livret, p. '+a.page+'.)')+(a.exo&&/livret écrit/.test(JSON.stringify(a))?'\nRemarque : sur ce schéma du livret, les durées sont écrites en « ms », mais il faut les lire en secondes (s).':'');
+ $('pdesc').textContent=(a.exo?(a.q||'')+(a.src?' ('+a.src+')':''):a.desc+(a.lv?' ('+a.lv+'.)':' (Livret, p. '+a.page+'.)'))+(a.exo&&/livret écrit/.test(JSON.stringify(a))?'\nRemarque : sur ce schéma du livret, les durées sont écrites en « ms », mais il faut les lire en secondes (s).':'');
  $('pchkl').innerHTML=(a.chk||a.ex||[]).map(function(x){return '<label><input type="checkbox"><span>'+esc(x)+'</span></label>'}).join('');$('pchk').open=false;chkUi();
  $('fiche').innerHTML=a.exo?exoHTML(a):ficheHTML(a);$('retiens').innerHTML=a.exo?'':retHTML(a);if(a.exo)xStep('init');
  $('sol').style.display='none';$('sol').textContent=a.rep||'';$('bsol').textContent='Voir les corrigés (binôme et seul)';
@@ -1239,10 +1883,10 @@ function qValidate(){var s=qState;if(!s||s.done)return;var miss=s.qs.filter(func
  s.done=true;var r=sc/s.qs.length;$('qres2').innerHTML='<p class="qscore">Score : '+sc+' / '+s.qs.length+' — '+(r===1?'Excellent !':r>=.8?'Très bien.':r>=.5?'À consolider : revoyez les activités.':'Remédiation nécessaire : reprenez le chapitre.')+(r<1?' Les questions manquées sont gardées dans « Réviser mes erreurs ».':'')+'</p>';
  $('qval').style.display='none';$('qre').style.display='';try{if(s.mode==='rand'||s.mode==='all'){var k2='m1ac-q2-'+s.c,p=Math.round(100*r);if(p>=+(localStorage.getItem(k2)||0))localStorage.setItem(k2,p)}}catch(e){}subnav()}
 /* ===== Navigation ===== */
-function mvUi(){var q=seq(),i=q.findIndex(function(x){return x.id===curId}),c=+cur;$('mvP0').disabled=!cur||i===0;$('mvA0').disabled=c<=1;$('mvP1').disabled=!!cur&&i===q.length-1;$('mvA1').disabled=c>=CH.length}
-function mvGo(k){window.scrollTo(0,0);if(!cur){if(k==='P1'||k==='A1')openAt(1);return}var c=+cur;
- if(k==='A0'){if(c>1)openAt(c-1);return}if(k==='A1'){if(c<CH.length)openAt(c+1);return}
- if(curId==='quiz-'+cur){if(k==='P0'){var it=items(cur);openAt(c,it[it.length-1].id)}else if(c<CH.length)openAt(c+1);return}
+function mvUi(){var q=seq(),i=q.findIndex(function(x){return x.id===curId}),k=cur?ci():-1;$('mvP0').disabled=!cur||i===0;$('mvA0').disabled=k<=0;$('mvP1').disabled=!!cur&&i===q.length-1;$('mvA1').disabled=k>=CH.length-1}
+function mvGo(k){window.scrollTo(0,0);if(!cur){if(k==='P1'||k==='A1')openAt(CH[0].n);return}var c=+cur,ix=ci();
+ if(k==='A0'){if(ix>0)openAt(CH[ix-1].n);return}if(k==='A1'){if(ix<CH.length-1)openAt(CH[ix+1].n);return}
+ if(curId==='quiz-'+cur){if(k==='P0'){var it=items(cur);openAt(c,it[it.length-1].id)}else if(ix<CH.length-1)openAt(CH[ix+1].n);return}
  var q=seq(),i=q.findIndex(function(x){return x.id===curId})+(k==='P0'?-1:1);if(q[i])openAt(q[i].ch,q[i].id)}
 function material(c){var r=[];items(c).forEach(function(a){a.mat.forEach(function(m){if(r.indexOf(m)<0)r.push(m)})});return r}
 function buildPrint(c){var keep=curId,box=$('printarea');
@@ -1272,7 +1916,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  else if(b.id==='bsol'){var h=$('sol').style.display==='none';$('sol').style.display=h?'':'none';b.textContent=h?'Masquer les corrigés':'Voir les corrigés (binôme et seul)'}
  else if(b.id==='bcopy'){var a2=byId(curId),tx=a2.title+'\nJe retiens :\n- '+(a2.ret||[]).join('\n- '),ok=function(){b.textContent='Copié ✓';setTimeout(function(){b.textContent='Copier'},1500)};
   var fb=function(){var ta=document.createElement('textarea');ta.value=tx;document.body.appendChild(ta);ta.select();try{if(document.execCommand('copy'))ok()}catch(x){}ta.remove()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(ok,fb);else fb()}
- else if(b.id==='qval')qValidate();else if(b.dataset.qm)qRender(qState.c,b.dataset.qm);else if(b.id==='qback')openAt(qState.c);else if(b.dataset.errall){openAt(1);showQuiz(1,'errall');window.scrollTo(0,0)}
+ else if(b.id==='qval')qValidate();else if(b.dataset.qm)qRender(qState.c,b.dataset.qm);else if(b.id==='qback')openAt(qState.c);else if(b.dataset.errall){openAt(CH[0].n);showQuiz(CH[0].n,'errall');window.scrollTo(0,0)}
  else if(b.dataset.xs)xStep(b.dataset.xs);else if(b.dataset.xv)xVerify();
  else if(b.id==='btab')tab(true);else if(b.id==='btabx')tab(false);
  
@@ -1308,7 +1952,7 @@ function smOpen(c,src){var sn={},k=xitems(c,'cons'),d=xitems(c,'defi'),ca=curA()
  sm.innerHTML='<div class="smt">'+lab(c)+' : '+esc(CHn(c).title)+'</div>'
  +items(c).map(function(x){return it(x.id,esc(x.title)+(sn[x.id]?' ✔':''),x.id===curId)}).join('')+'<hr>'
  +(k.length?it(k[0].id,'📝 Consolidation',same&&ca&&ca.set==='cons'):'')
- +(d.length?it(d[0].id,'🏆 Défis',same&&ca&&ca.set==='defi'):'')
+ +(d.length?it(d[0].id,lblDefi(c),same&&ca&&ca.set==='defi'):'')
  +it('quiz-'+c,'✔ Quiz'+best(c),curId==='quiz-'+c);
  if(src.title){src.setAttribute('aria-label',src.title);src.removeAttribute('title')}
  smSrc=src;src.setAttribute('aria-expanded','true');sm.hidden=false;sm.scrollTop=0;
@@ -1400,7 +2044,7 @@ function seen(){try{return JSON.parse(localStorage.getItem(PFX+'-seen')||'{}')}c
 function mark(id){if(!id)return;var s=seen();if(!s[id]){s[id]=1;try{localStorage.setItem(PFX+'-seen',JSON.stringify(s))}catch(e){}}}
 function curHash(){return decodeURIComponent((location.hash||'').replace(/^#/,''))}
 function isAct(id){return ACT.some(function(a){return a.id===id})||EXO.some(function(a){return a.id===id})}
-var ICO=[[/nombres négatifs/,'🌡️'],[/addition et soustraction/,'➕'],[/multiplication et division/,'✖️'],[/opérations sur les expressions/,'🧮'],[/expressions littérales/,'🔤'],[/équation/,'⚖️'],[/géométrie plane/,'📐'],[/isométrie/,'🪞'],[/solides/,'🧊'],[/plans et droites/,'📏'],[/volumes/,'📦'],[/fonction/,'📈'],[/statistique|probabilité/,'📊']];
+var ICO=[[/^entiers/,'🔢'],[/^fractions/,'🍰'],[/^décimaux/,'🔟'],[/nombres négatifs/,'🌡️'],[/addition et soustraction/,'➕'],[/multiplication et division/,'✖️'],[/opérations sur les expressions/,'🧮'],[/expressions littérales/,'🔤'],[/équation/,'⚖️'],[/géométrie plane/,'📐'],[/isométrie/,'🪞'],[/solides/,'🧊'],[/plans et droites/,'📏'],[/volumes/,'📦'],[/fonction/,'📈'],[/statistique|probabilité/,'📊']];
 function icon(t){t=t.toLowerCase();for(var i=0;i<ICO.length;i++)if(ICO[i][0].test(t))return ICO[i][1];return '➗'}
 function qdone(n){try{return !!localStorage.getItem(PFX+'-q2-'+n)}catch(e){return false}}
 function bar(p){return '<span class="hbar"><i style="width:'+Math.round(p*100)+'%"></i></span>'}
@@ -1408,7 +2052,7 @@ function decoHome(){var h=$('home');if(!h||h.style.display==='none')return;var s
  var hero=h.querySelector('.hero');
  if(hero&&!hero.querySelector('.hprog')){var d=document.createElement('div');d.className='hprog';hero.appendChild(d)}
  if(hero){hero.querySelector('.hprog').innerHTML='<div class="hpl"><span>Votre progression</span><span>'+doneA+' / '+totA+' activités explorées · '+qd+' / '+CH.length+' quiz faits</span></div>'+bar(totA?doneA/totA:0)}
- [].forEach.call(h.querySelectorAll('.hcard'),function(c){var nb=c.querySelector('.n'),n=nb?parseInt(nb.textContent,10):0,t=c.querySelector('h3');if(!n||!t)return;
+ [].forEach.call(h.querySelectorAll('.hcard'),function(c){var n=parseInt(c.getAttribute('data-hat'),10)||0,t=c.querySelector('h3');if(!n||!t)return;
   var its=ACT.filter(function(a){return a.ch===n}),dn=its.filter(function(a){return sn[a.id]}).length,q=qdone(n);
   if(!c.querySelector('.hico')){var i=document.createElement('span');i.className='hico';i.setAttribute('aria-hidden','true');i.textContent=icon(t.textContent);c.appendChild(i)}
   var p=c.querySelector('.hp');if(!p){p=document.createElement('span');p.className='hp';t.parentNode.appendChild(p)}
