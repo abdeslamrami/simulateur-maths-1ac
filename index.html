@@ -1455,7 +1455,7 @@ MAj(7,4,12,'Distance d’un point à une droite ; droites parallèles','La dista
  [sl('px','Abscisse de M',-6,6,2,0.5),sl('py','Hauteur de M (cm)',0.5,6,3.5,0.5),sl('d','Écart de la parallèle (cm)',0.5,4,2,0.5)],
  'La plus courte distance est la perpendiculaire. § Tracer la droite (d) et le point M.|Mener la perpendiculaire par M.|Mesurer MH. § Distance de M à (d). § Distance entre deux parallèles. § Binôme : distance = MH.\nSeul : parallèles : écart constant. § Distance = longueur de la perpendiculaire.|Parallèles : même écart partout.',
  function(S,V){var px=340+ +V.px*40,py=290-V.py*40,y0=290,s=L(40,y0,640,y0,ENC,3)+T(620,y0+20,'(d)',{s:14,b:1})+L(40,y0-V.d*40,640,y0-V.d*40,VERT,2.5)+T(620,y0-V.d*40-8,'(d′)',{s:14,b:1,f:VERT});
-  s+=L(px,py,px,y0,ROUGE,2.5)+pL(px,py,'M',ROUGE)+pL(px,y0,'H')+PA('M'+(px-10)+' '+y0+'v-10h10',ROUGE,1.8)+T(px+22,(py+y0)/2-30,'MH = '+N(+V.py)+' cm',{s:15,b:1,f:ROUGE});
+  s+=L(px,py,px,y0,ROUGE,2.5)+pL(px,py,'M',ROUGE)+pL(px,y0,'H')+PA('M'+(px-10)+' '+y0+'v-10h10',ROUGE,1.8)+T(px+16,(py+y0)/2-30,'MH = '+N(+V.py)+' cm',{a:'start',s:15,b:1,f:ROUGE});
   return{svg:s,m:[['MH',N(+V.py)+' cm'],['Entre (d) et (d′)',N(+V.d)+' cm'],['(d) ∥ (d′)','oui']],st:['La distance se mesure perpendiculairement.','ok']}});
 MAj(7,5,14,'La médiatrice d’un segment','La médiatrice est la droite perpendiculaire à [AB] en son milieu : ses points sont à égale distance de A et de B.',
  [sl('x','Position de M sur la médiatrice',-5,5,2,0.5),sl('l','Longueur AB (cm)',3,10,6,1),tg('c','Montrer les constructions')],
