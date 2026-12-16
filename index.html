@@ -448,7 +448,8 @@ function ah(x,y,dx,dy,col){var n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;var c=Math.cos
 function saut(xa,xb,y,col,lab,up){var m=(xa+xb)/2,H=up?-38:38;if(Math.abs(xb-xa)<3)return '';
  return PA('M'+xa+' '+y+'Q'+m+' '+(y+2*H)+' '+xb+' '+y,col,3)+ah(xb,y,xb-m,-2*H,col)+(lab?T(m,y+H+(up?-8:20),lab,{b:1,f:col,s:14}):'')}
 /* lignes de calcul : n lignes affichées jusqu'à l'étape cur */
-function lignes(arr,cur,x,y,lh,o){o=o||{};var s='';arr.forEach(function(l,i){if(i>cur)return;var last=i===Math.min(cur,arr.length-1);s+=T(x,y+i*lh,l,{a:o.a||'start',s:o.s||18,b:last,f:last?'var(--ta)':'var(--tp)'})});return s}
+function lignes(arr,cur){var C_=['#2f6fd6','#8456c9','#e8871e','#3f9b4f','#d9363e','#0f9aa8'],s='',n=arr.length,g=n>4?Math.max(30,Math.floor(190/n)):47,h=g-7;arr.forEach(function(t,i){if(i>cur)return;var last=i===Math.min(cur,n-1),y=12+i*g,c=C_[i%6],len=String(t).length;
+ s+=R(24,y,632,h,'var(--bg)',last?c:'rgba(128,128,128,.35)',10,last?2.5:1)+R(32,y+9,6,h-18,c,'none',3,0)+T(50,y+h/2+6,t,{a:'start',s:len>66?13:len>54?15:17,b:last,f:last?c:'var(--tp)'})});return s}
 function stp(k,max,val){return{k:k,l:'Étape',min:0,max:max,val:0,step:1}}
 function barre(x,y,w,h,f){return R(x,y,Math.max(0,w),h,f||EAU,'none',3)}
 function chip(x,y,txt,col){var w=txt.length*9+18;return R(x-w/2,y-14,w,26,'var(--bg)',col||GRIS,13,1.5)+T(x,y+5,txt,{s:14,b:1,f:col||'var(--tp)'})}
@@ -464,7 +465,7 @@ function vi(o,f){o.vis=f;return o}
 /* helper: activité « pas à pas » pilotée par une fonction qui renvoie les lignes de calcul */
 function MAs(ch,n,page,title,desc,inp,txt,fn,o){o=o||{};var K=o.n||4;
  MAj(ch,n,page,title,desc,inp.concat([stp('e',K,K)]),txt,function(S,V,t){var r=fn(S,V,t),e=+V.e,l=r.l;if(r.svg)return r;
-  var s=(r.vis||'')+lignes(l,e,o.x||50,o.y||70,o.lh||48,{s:o.s||19});
+  var s=lignes(l,e)+(r.vis?'<g id="zfig">'+r.vis+'</g>':'');
   return{svg:s,m:r.m||[['Résultat',e>=K?r.r:'?']],st:[e>=K?(r.ok||'Résultat : '+r.r):'Étape '+(e+1)+' sur '+(K+1)+' : avancez avec le curseur.',e>=K?'ok':'info']}},o.o)}
 function fr2(n,d){var g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?String(n<0?'−'+(-n):n):(n<0?'−':'')+Math.abs(n)+'/'+d}
 
@@ -1330,9 +1331,9 @@ MAs(4,3,61,'Formules : périmètre et aire','Une formule exprime une grandeur à
  [sel('f','Figure',[['r','Rectangle'],['c','Carré'],['t','Triangle']]),sl('a','Longueur L (ou côté)',1,12,8,1),vi(sl('b','Largeur l (ou hauteur)',1,10,5,1),function(V){return V.f!=='c'})],
  'Chaque figure a sa formule. § Choisir la figure.|Écrire la formule.|Remplacer les lettres.|Calculer. § Rectangle 8 × 5. § Carré de côté 6. § Binôme : P = 26, A = 40.\nSeul : P = 24, A = 36. § Rectangle : P = 2(L + l), A = L × l.|Carré : P = 4c, A = c × c.|Triangle : A = b × h ÷ 2.',
  function(S,V){var a=+V.a,b=+V.b,l,vis,x0=300;
-  if(V.f==='r'){l=['Rectangle : P = 2 × (L + l) ; A = L × l','P = 2 × ('+a+' + '+b+') = '+2*(a+b),'A = '+a+' × '+b+' = '+a*b];vis=R(500,60,a*12,b*12,'rgba(55,138,221,.22)',ENC,2)}
-  else if(V.f==='c'){l=['Carré : P = 4 × c ; A = c × c','P = 4 × '+a+' = '+4*a,'A = '+a+' × '+a+' = '+a*a];vis=R(500,60,a*12,a*12,'rgba(55,138,221,.22)',ENC,2)}
-  else{l=['Triangle : A = (b × h) ÷ 2','A = ('+a+' × '+b+') ÷ 2','A = '+N(a*b/2)];vis=PA('M500 '+(60+b*12)+'h'+a*12+'l'+(-a*6)+' '+(-b*12)+'z',ENC,2,'rgba(55,138,221,.22)')}
+  if(V.f==='r'){l=['Rectangle : P = 2 × (L + l) ; A = L × l','P = 2 × ('+a+' + '+b+') = '+2*(a+b),'A = '+a+' × '+b+' = '+a*b];vis=R(500,60,a*12,b*12,'rgba(55,138,221,.22)',ENC,2)+T(500+a*6,52,'L = '+a,{s:6,b:1,f:'#2f6fd6'})+T(486,64+b*6,'l = '+b,{s:6,b:1,f:'#d9363e',a:'end'})}
+  else if(V.f==='c'){l=['Carré : P = 4 × c ; A = c × c','P = 4 × '+a+' = '+4*a,'A = '+a+' × '+a+' = '+a*a];vis=R(500,60,a*12,a*12,'rgba(55,138,221,.22)',ENC,2)+T(500+a*6,52,'c = '+a,{s:6,b:1,f:'#2f6fd6'})+T(486,64+a*6,'c = '+a,{s:6,b:1,f:'#2f6fd6',a:'end'})}
+  else{l=['Triangle : A = (b × h) ÷ 2','A = ('+a+' × '+b+') ÷ 2','A = '+N(a*b/2)];vis=PA('M500 '+(60+b*12)+'h'+a*12+'l'+(-a*6)+' '+(-b*12)+'z',ENC,2,'rgba(55,138,221,.22)')+T(500+a*6,60+b*12+16,'b = '+a,{s:6,b:1,f:'#2f6fd6'})+T(500-a*0+a*6+8,60+b*6,'h = '+b,{s:6,b:1,f:'#d9363e',a:'start'})}
   return{l:l.concat([l[2]]),vis:vis,r:l[2].split('= ').pop()+' u'}},{n:3,y:70,lh:55,s:17});
 MAs(4,4,63,'Termes et coefficients','Dans 3x − 5, les termes sont 3x et −5 ; 3 est le coefficient de x. Deux termes semblables ont la même partie littérale.',
  [sl('a','Coefficient de x',-9,9,3,1),sl('b','Coefficient de y',-9,9,-5,1),sl('c','Terme constant',-9,9,2,1)],
@@ -1416,7 +1417,7 @@ MAs(6,8,97,'Mettre un problème en équation','On choisit l’inconnue, on tradu
 MAs(6,9,99,'Problème : le périmètre','On exprime le périmètre avec x et on résout l’équation.',
  [sl('l','Largeur x (cm)',2,12,5,1),sl('q','Excès de la longueur (cm)',1,8,3,1)],
  'Périmètre = 2 × (longueur + largeur). § Largeur x, longueur x + 3, périmètre 26.|Équation.|Résolution. § Rectangle de périmètre 26 cm dont la longueur dépasse la largeur de 3 cm. § Dimensions ? § Binôme : x = 5 ; L = 8.\nSeul : refaire avec périmètre 30 et excès 5. § P = 2(x + x + e).',
- function(S,V){var l=+V.l,e=+V.q,P2=2*(2*l+e);return{vis:R(340-(l+e)*7,20,(l+e)*14,l*10,'rgba(55,138,221,.22)',ENC,2),l:['Largeur x, longueur x + '+e+', périmètre '+P2+' cm','2(x + x + '+e+') = '+P2,'4x + '+2*e+' = '+P2+' → 4x = '+(P2-2*e),'x = '+l+' cm ; longueur = '+(l+e)+' cm'],r:l+' cm × '+(l+e)+' cm'}},{n:3,y:185,lh:48,o:0,s:17});
+ function(S,V){var l=+V.l,e=+V.q,P2=2*(2*l+e);return{vis:R(340-(l+e)*7,20,(l+e)*14,l*10,'rgba(55,138,221,.22)',ENC,2)+T(340,13,'x + '+e,{s:6,b:1,f:'#2f6fd6'})+T(340-(l+e)*7-8,24+l*5,'x',{s:6,b:1,f:'#d9363e',a:'end'}),l:['Largeur x, longueur x + '+e+', périmètre '+P2+' cm','2(x + x + '+e+') = '+P2,'4x + '+2*e+' = '+P2+' → 4x = '+(P2-2*e),'x = '+l+' cm ; longueur = '+(l+e)+' cm'],r:l+' cm × '+(l+e)+' cm'}},{n:3,y:185,lh:48,o:0,s:17});
 exoSet(6,'cons',[{t:'Équation simple',q:'Résoudre x + 5 = −3.',num:{ans:-8},steps:['x = −3 − 5 = −8.'],rep:'x = −8'},{t:'Deux étapes',q:'Résoudre 3x − 5 = 10.',num:{ans:5},steps:['3x = 15.','x = 5.'],rep:'x = 5'},{t:'Deux côtés',q:'Résoudre 5x − 3 = 2x + 9.',num:{ans:4},steps:['3x = 12.','x = 4.'],rep:'x = 4'},{t:'Parenthèses',q:'Résoudre 4(x − 1) = 12.',num:{ans:4},steps:['4x − 4 = 12.','4x = 16.'],rep:'x = 4'}]);
 exoSet(6,'defi',[{t:'Le nombre mystère',q:'Le triple d’un nombre augmenté de 5 donne 23. Quel est ce nombre ?',num:{ans:6},steps:['3x + 5 = 23.','3x = 18.'],rep:'6'},{t:'Rectangle',q:'Largeur x, longueur x + 3, périmètre 26 cm. Quelle est la largeur ?',num:{ans:5},steps:['4x + 6 = 26.','x = 5.'],rep:'5 cm'}]);
 quiz(6,[['x + 4 = 10 donne :','x = 6','x = 14','x = −6','x = 40','On soustrait 4.'],['3x = −12 donne :','x = −4','x = 4','x = −36','x = 9','−12 ÷ 3.'],['2x − 1 = 7 donne :','x = 4','x = 3','x = 6','x = 8','2x = 8.'],['Dans une équation, on peut :','faire la même opération des deux côtés','changer un côté seulement','supprimer l’inconnue','diviser par 0','Principe de la balance.'],['Solution de 5x = 2x + 9 :','x = 3','x = 9','x = 1','x = 2','3x = 9.'],['2(x + 1) = 8 donne :','x = 3','x = 4','x = 2','x = 5','2x + 2 = 8.'],['Pour supprimer les décimales on multiplie par :','10 ou 100','0','−1','la solution','Cela donne des entiers.'],['x/2 = 3 donne :','x = 6','x = 1,5','x = 5','x = 3','Multiplier par 2.']]);
@@ -2092,5 +2093,13 @@ html.tab *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important
 document.addEventListener('fullscreenchange',function(){[60,400,1000].forEach(function(ms){setTimeout(function(){
  var b=document.body;b.style.transform='translateZ(0)';void b.offsetHeight;
  requestAnimationFrame(function(){b.style.transform='';window.dispatchEvent(new Event('resize'))})},ms)})});
+</script>
+<style>#zfig line,#zfig path,#zfig rect,#zfig circle{vector-effect:non-scaling-stroke}</style>
+<script>
+/* agrandit chaque figure au maximum sous les cartes d’étapes */
+(function(){var v=document.getElementById('sim');function fit(){var g=v.querySelector('#zfig'),H=g?620:360;if(v.getAttribute('viewBox')!=='0 0 680 '+H)v.setAttribute('viewBox','0 0 680 '+H);
+ if(!g||g.getAttribute('transform'))return;var b=g.getBBox();if(!b.width||!b.height)return;var k=Math.min(660/b.width,400/b.height,2.3);
+ g.setAttribute('transform','translate('+(340-k*(b.x+b.width/2))+' '+(212+(400-k*b.height)/2-k*b.y)+') scale('+k+')')}
+ new MutationObserver(fit).observe(v,{childList:true,subtree:true});fit()})();
 </script>
 </body></html>
