@@ -13,7 +13,7 @@ button,select{font:inherit;font-size:14px;color:var(--tp);background:transparent
 select{padding:7px 8px}
 .seg,.tg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .seg button.on,.tg button.on{background:var(--ba);color:var(--ta);border-color:var(--boa)}
-.desc{font-size:13px;color:var(--ts);margin:0 0 12px}#pdesc{white-space:pre-line}
+.desc{font-size:16px;color:var(--ts);margin:0 0 12px}#pdesc{white-space:pre-line}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 8px}
 .ctl label{font-size:13px;color:var(--ts);display:block;margin-bottom:4px}
 .ctl input[type=range]{width:100%}
@@ -290,7 +290,7 @@ html.tab #proj.xo .pgrid{max-width:none!important;display:block!important}html.t
 html.tab #proj.xo .pgrid{display:flex!important;flex-direction:column;justify-content:center;align-items:center}html.tab #proj.xo .pr{margin:auto}html.tab #proj.xo .c-fiche{margin-bottom:0}
 html.tab #pdesc{left:12px;right:calc(342px + 12px);padding:8px 6px;max-height:none}html.tab #proj.xo #pdesc{left:0;right:150px;padding:8px 18px}@media(max-width:900px){html.tab #pdesc{right:150px}}
 html.tab #pdesc{padding-top:26px!important;padding-bottom:12px}html.tab #proj.xo #pdesc{padding-top:26px!important}
-html{--fs:1.06}html.tab{--fs:1.22}
+html{--fs:1.06}html.tab{--fs:1.42}
 html.pres #proj.xo #pdesc,html.pres #proj.xf #pdesc{display:block!important;font-size:clamp(24px,2.4vw,34px)!important;line-height:1.5;margin:26px auto 16px;max-width:1100px;width:auto}html.pres .qq h3{font-size:clamp(22px,2.2vw,30px)}html.pres .qq label{font-size:clamp(18px,1.8vw,24px);padding:12px 14px}html.pres #quiz{max-width:1100px;margin:0 auto}
 html.pres #proj.xf #pdesc{font-size:clamp(16px,1.45vw,21px)!important;line-height:1.4;margin:10px 0 8px;max-width:none}html.pres #proj.xf .pgrid{gap:12px}html.pres #proj.xf #sim{max-height:calc(100vh - 250px)}html.pres #proj.xf #sim svg{max-height:calc(100vh - 290px)}html.pres #proj.xf .c-fiche{font-size:clamp(16px,1.3vw,19px)}
 </style>
@@ -1459,8 +1459,8 @@ MAj(7,3,10,'Polygones','Un polygone à n côtés a n sommets ; la somme de ses a
 MAj(7,4,12,'Distance d’un point à une droite ; droites parallèles','La distance d’un point à une droite est la longueur du segment perpendiculaire. Deux parallèles sont partout à la même distance.',
  [sl('px','Abscisse de M',-6,6,2,0.5),sl('py','Hauteur de M (cm)',0.5,6,3.5,0.5),sl('d','Écart de la parallèle (cm)',0.5,4,2,0.5)],
  'La plus courte distance est la perpendiculaire. § Tracer la droite (d) et le point M.|Mener la perpendiculaire par M.|Mesurer MH. § Distance de M à (d). § Distance entre deux parallèles. § Binôme : distance = MH.\nSeul : parallèles : écart constant. § Distance = longueur de la perpendiculaire.|Parallèles : même écart partout.',
- function(S,V){var px=340+ +V.px*40,py=290-V.py*40,y0=290,s=L(40,y0,640,y0,ENC,3)+T(606,y0+38,'(d)',{s:24,b:1})+L(40,y0-V.d*40,640,y0-V.d*40,VERT,2.5)+T(606,y0-V.d*40-14,'(d′)',{s:24,b:1,f:VERT});
-  s+=L(px,py,px,y0,ROUGE,2.5)+pL(px,py,'M',ROUGE)+pL(px,y0,'H')+PA('M'+(px-10)+' '+y0+'v-10h10',ROUGE,1.8)+T(px+16,(py+y0)/2-30,'MH = '+N(+V.py)+' cm',{a:'start',s:15,b:1,f:ROUGE});
+ function(S,V){var px=340+ +V.px*40,py=290-V.py*40,y0=290,s=L(40,y0,640,y0,ENC,3)+T(606,y0+38,'(d)',{s:24,b:1})+L(40,y0-V.d*40,640,y0-V.d*40,VERT,2.5)+(px>430?T(70,y0-V.d*40-14,'(d′)',{a:'start',s:24,b:1,f:VERT}):T(606,y0-V.d*40-14,'(d′)',{s:24,b:1,f:VERT}));
+  s+=L(px,py,px,y0,ROUGE,2.5)+(V.py<1.5?halo(px-20,py-13,'M',ROUGE,28)+C(px,py,4.5,ROUGE,'#fff',1.6):pL(px,py,'M',ROUGE))+pL(px,y0,'H')+PA('M'+(px-10)+' '+y0+'v-10h10',ROUGE,1.8)+halo(px>250?px-92:px+100,[(py+y0)/2+6,py+(y0-py)*.2+6,py+(y0-py)*.8+6].filter(function(yy){return Math.abs(yy-6-(y0-V.d*40))>28})[0]||(py+y0)/2+6,'MH = '+N(+V.py)+' cm',ROUGE,20);
   return{svg:s,m:[['MH',N(+V.py)+' cm'],['Entre (d) et (d′)',N(+V.d)+' cm'],['(d) ∥ (d′)','oui']],st:['La distance se mesure perpendiculairement.','ok']}});
 MAj(7,5,14,'La médiatrice d’un segment','La médiatrice est la droite perpendiculaire à [AB] en son milieu : ses points sont à égale distance de A et de B.',
  [sl('x','Position de M sur la médiatrice',-5,5,2,0.5),sl('l','Longueur AB (cm)',3,10,6,1),tg('c','Montrer les constructions')],
@@ -1471,8 +1471,8 @@ MAj(7,5,14,'La médiatrice d’un segment','La médiatrice est la droite perpend
 MAj(7,6,16,'La bissectrice d’un angle','La bissectrice partage un angle en deux angles de même mesure.',
  [sl('a','Angle xOy (°)',20,170,80,1),sl('t','Position de M',1,5,3,0.5)],
  'On divise l’angle en deux parties égales. § Tracer l’angle.|Tracer deux arcs avec le compas.|Tracer la demi-droite. § Bissectrice d’un angle de 80°. § Angle de 130°. § Binôme : 40° et 40° ; 65° et 65°.\nSeul : bissectrice partage l’angle. § Chaque moitié = a ÷ 2.',
- function(S,V){var a=+V.a,x=130,y=300,p=rad(a,x,y,290),m=rad(a/2,x,y,V.t*55),s=L(x,y,x+300,y,ENC,3.5)+L(x,y,p[0],p[1],ENC,3.5)+L(x,y,x+295*Math.cos(a/2*D2R),y-295*Math.sin(a/2*D2R),VERT,2.5)+angS(x,y,0,a/2,70,AR,N(a/2)+'°')+angS(x,y,a/2,a,70,AB,N(a/2)+'°')+pLo(x,y,'O');
-  s+=C(m[0],m[1],5,VERT,'#fff',1.5)+halo(m[0]+(a/2>60?-20:18),m[1]-(a/2>60?6:14),'M',VERT,28);return{svg:s,m:[['Angle xOy',a+'°'],['Chaque moitié',N(a/2)+'°']],st:['La bissectrice partage '+a+'° en deux angles de '+N(a/2)+'°.','ok']}});
+ function(S,V){var a=+V.a,x=285,y=300,p=rad(a,x,y,285),m=rad(a/2,x,y,V.t*55),s=L(x,y,x+300,y,ENC,3.5)+L(x,y,p[0],p[1],ENC,3.5)+L(x,y,x+295*Math.cos(a/2*D2R),y-295*Math.sin(a/2*D2R),VERT,2.5)+angS(x,y,0,a/2,80,AR,N(a/2)+'°',a<45?36:0)+angS(x,y,a/2,a,80,AB,N(a/2)+'°',a<45?100:0)+pLo(x,y,'O');
+  s+=C(m[0],m[1],5,VERT,'#fff',1.5)+halo(m[0]+(a/2>60?-20:18),Math.max(36,m[1]-(a/2>60?6:14)),'M',VERT,28);return{svg:s,m:[['Angle xOy',a+'°'],['Chaque moitié',N(a/2)+'°']],st:['La bissectrice partage '+a+'° en deux angles de '+N(a/2)+'°.','ok']}});
 function perp(S,V,par){var x=340,y=240,a=+V.a*D2R,s=L(60,y,620,y,ENC,3)+T(600,y+38,'(d)',{s:24,b:1}),px=170+ +V.p*40,py=y-110;
  if(par){s+=L(60,py,620,py,VERT,3)+T(600,py-14,'(d′)',{s:24,b:1,f:VERT})+pL(px,py,'M',ROUGE)+PA('M'+px+' '+py+'L'+(px+60)+' '+(y),ROUGE,0)}
  else{s+=L(px,y-170,px,y+40,VERT,3)+T(px+36,y-158,'(d′)',{s:24,b:1,f:VERT})+angS(px,y,0,90,28,AR,'90°',30)+pLo(px,y,'H')}
@@ -1484,7 +1484,7 @@ MAj(7,7,18,'Perpendiculaires : l’équerre','Deux droites sont perpendiculaires
 MAj(7,8,20,'Perpendiculaires : construction de la parallèle','Deux droites perpendiculaires à une même troisième sont parallèles entre elles.',
  [sl('p','Position de M',0,10,5,1),stp('s',2,2)],
  'On trace deux perpendiculaires successives. § Tracer (d).|Tracer la perpendiculaire (Δ) à (d) passant par M.|Tracer la perpendiculaire à (Δ) passant par M. § Construire la parallèle à (d) passant par M. § Justifier : deux ⊥ à une même droite. § Binôme : (d′) ∥ (d).\nSeul : on vérifie avec l’équerre. § (d) ⊥ (Δ) et (d′) ⊥ (Δ) ⇒ (d) ∥ (d′).',
- function(S,V){var px=170+ +V.p*40,e=+V.s,s=L(60,240,620,240,ENC,3)+T(600,278,'(d)',{s:24,b:1})+pL(px,130,'M',ROUGE);if(e>=1)s+=L(px,60,px,300,VERT,2.5)+T(px+16,76,'(Δ)',{a:'start',s:24,b:1,f:VERT});if(e>=2)s+=L(60,130,620,130,ROUGE,2.5)+T(600,106,'(d′)',{s:24,b:1,f:ROUGE});
+ function(S,V){var px=170+ +V.p*40,e=+V.s,s=L(60,240,620,240,ENC,3)+T(66,278,'(d)',{a:'start',s:24,b:1})+pL(px,130,'M',ROUGE);if(e>=1)s+=L(px,60,px,300,VERT,2.5)+T(px+16,76,'(Δ)',{a:'start',s:24,b:1,f:VERT});if(e>=2)s+=L(60,130,620,130,ROUGE,2.5)+T(66,106,'(d′)',{a:'start',s:24,b:1,f:ROUGE});
   return{svg:s,m:[['Étape',e+1+' / 3'],['Conclusion',e>=2?'(d′) ∥ (d)':'—']],st:[e>=2?'(d′) est parallèle à (d).':'Poursuivez la construction.','info']}});
 MAj(7,9,22,'Éléments du cercle','Centre, rayon, diamètre, corde, arc : un diamètre mesure 2 rayons.',
  [sl('r','Rayon (cm)',1,6,3,0.5),sl('a','Angle de la corde (°)',20,160,100,1)],
@@ -1494,17 +1494,17 @@ MAj(7,9,22,'Éléments du cercle','Centre, rayon, diamètre, corde, arc : un dia
 MAj(7,10,24,'Angle au centre et angle inscrit','L’angle au centre mesure le double de l’angle inscrit qui intercepte le même arc.',
  [sl('c','Angle au centre AÔB (°)',20,160,80,2),sl('p','Position de M',0,100,50,1)],
  'Angle au centre = 2 × angle inscrit. § Tracer le cercle et les points A, B.|Placer M sur le grand arc.|Comparer AÔB et AMB. § Angle au centre 80° : angle inscrit ? § Angle inscrit 35° : angle au centre ? § Binôme : 40° ; 70°.\nSeul : relier aux mêmes points A et B. § Au centre = 2 × inscrit.',
- function(S,V){var c=+V.c,r=110,cx=340,cy=190,A=rad(90+c/2,cx,cy,r),B=rad(90-c/2,cx,cy,r),m=rad(270-(60-V.p*0.4)+ +V.p*0.6-30,cx,cy,r),s=C(cx,cy,r,'none',ENC,2.5)+L(cx,cy,A[0],A[1],ROUGE,2.5)+L(cx,cy,B[0],B[1],ROUGE,2.5)+L(m[0],m[1],A[0],A[1],VERT,2.5)+L(m[0],m[1],B[0],B[1],VERT,2.5)+angS(cx,cy,90-c/2,90+c/2,34,AR,c+'°')+angP(m,B,A,30,AG,N(c/2)+'°')+C(cx,cy,4.5,'#2b6cb0','#fff',1.6)+halo(cx+22,cy+30,'O','#2b6cb0',28)+pL(A[0],A[1],'A')+pL(B[0],B[1],'B')+pLo(m[0],m[1],'M',VERT);
+ function(S,V){var c=+V.c,r=140,cx=340,cy=186,A=rad(90+c/2,cx,cy,r),B=rad(90-c/2,cx,cy,r),m=rad(270-(60-V.p*0.4)+ +V.p*0.6-30,cx,cy,r),s=C(cx,cy,r,'none',ENC,2.5)+L(cx,cy,A[0],A[1],ROUGE,2.5)+L(cx,cy,B[0],B[1],ROUGE,2.5)+L(m[0],m[1],A[0],A[1],VERT,2.5)+L(m[0],m[1],B[0],B[1],VERT,2.5)+angS(cx,cy,90-c/2,90+c/2,46,AR,c+'°')+angP(m,B,A,40,AG,N(c/2)+'°')+C(cx,cy,4.5,'#2b6cb0','#fff',1.6)+halo(cx+22,cy+30,'O','#2b6cb0',28)+pL(A[0],A[1],'A')+pL(B[0],B[1],'B')+pLo(m[0],m[1],'M',VERT);
   return{svg:s,m:[['Angle au centre',c+'°'],['Angle inscrit',N(c/2)+'°']],st:['L’angle inscrit vaut la moitié de l’angle au centre.','ok']}});
 MAj(7,11,26,'Aire d’un secteur circulaire','L’aire d’un secteur d’angle α et de rayon r vaut α/360 × π r².',
  [sl('r','Rayon (cm)',1,6,4,0.5),sl('a','Angle α (°)',10,360,90,5)],
  'Le secteur est une fraction du disque. § Calculer la fraction α/360.|Calculer l’aire du disque.|Multiplier. § r = 4 cm, α = 90°. § r = 6 cm, α = 60°. § Binôme : 4π ≈ 12,57 cm².\nSeul : 6π ≈ 18,85 cm². § Aire = α/360 × πr².',
- function(S,V){var r=+V.r,a=+V.a,R2=r*28,cx=340,cy=190,p=rad(a,cx,cy,R2),s=C(cx,cy,R2,'none',GRIS,1.5)+PA('M'+cx+' '+cy+'L'+(cx+R2)+' '+cy+'A'+R2+' '+R2+' 0 '+(a>180?1:0)+' 0 '+p[0]+' '+p[1]+'z',ORANGE,2.5,'rgba(239,159,39,.45)')+angS(cx,cy,0,a,Math.max(22,R2*.3),AR,'α = '+a+'°',28)+pLo(cx,cy,'O'),A=a/360*Math.PI*r*r;
+ function(S,V){var r=+V.r,a=+V.a,R2=r*28,cx=340,cy=190,p=rad(a,cx,cy,R2),s=C(cx,cy,R2,'none',GRIS,1.5)+PA('M'+cx+' '+cy+'L'+(cx+R2)+' '+cy+'A'+R2+' '+R2+' 0 '+(a>180?1:0)+' 0 '+p[0]+' '+p[1]+'z',ORANGE,2.5,'rgba(239,159,39,.45)')+angS(cx,cy,0,a,Math.max(22,R2*.3),AR,'α = '+a+'°',28)+(a>300?C(cx,cy,4.5,'#2b6cb0','#fff',1.6)+halo(cx+22,cy+30,'O','#2b6cb0',28):pLo(cx,cy,'O')),A=a/360*Math.PI*r*r;
   return{svg:s,m:[['Fraction',N(Math.round(a/3.6)/100)],['Aire du disque',N(Math.round(Math.PI*r*r*100)/100)+' cm²'],['Aire du secteur',N(Math.round(A*100)/100)+' cm²']],st:['A = '+a+'/360 × π × '+N(r)+'² ≈ '+N(Math.round(A*100)/100)+' cm².','ok']}});
 MAj(7,12,28,'Longueur d’un arc de cercle','La longueur d’un arc d’angle α et de rayon r vaut α/360 × 2π r.',
  [sl('r','Rayon (cm)',1,6,4,0.5),sl('a','Angle α (°)',10,360,90,5)],
  'L’arc est une fraction du cercle. § Calculer le périmètre du cercle.|Multiplier par α/360. § r = 4 cm, α = 90°. § r = 3 cm, α = 120°. § Binôme : 2π ≈ 6,28 cm × ... = 6,28 cm.\nSeul : 2π ≈ 6,28 cm. § Arc = α/360 × 2πr.',
- function(S,V){var r=+V.r,a=+V.a,R2=r*28,cx=340,cy=190,p=rad(a,cx,cy,R2),s=C(cx,cy,R2,'none',GRIS,1.5)+PA('M'+(cx+R2)+' '+cy+'A'+R2+' '+R2+' 0 '+(a>180?1:0)+' 0 '+p[0]+' '+p[1],ROUGE,5)+L(cx,cy,cx+R2,cy,ENC,2)+L(cx,cy,p[0],p[1],ENC,2)+angS(cx,cy,0,a,Math.max(22,R2*.3),AR,'α = '+a+'°',28)+pLo(cx,cy,'O'),Lg=a/360*2*Math.PI*r;
+ function(S,V){var r=+V.r,a=+V.a,R2=r*28,cx=340,cy=190,p=rad(a,cx,cy,R2),s=C(cx,cy,R2,'none',GRIS,1.5)+PA('M'+(cx+R2)+' '+cy+'A'+R2+' '+R2+' 0 '+(a>180?1:0)+' 0 '+p[0]+' '+p[1],ROUGE,5)+L(cx,cy,cx+R2,cy,ENC,2)+L(cx,cy,p[0],p[1],ENC,2)+angS(cx,cy,0,a,Math.max(22,R2*.3),AR,'α = '+a+'°',28)+(a>300?C(cx,cy,4.5,'#2b6cb0','#fff',1.6)+halo(cx+22,cy+30,'O','#2b6cb0',28):pLo(cx,cy,'O')),Lg=a/360*2*Math.PI*r;
   return{svg:s,m:[['Périmètre du cercle',N(Math.round(2*Math.PI*r*100)/100)+' cm'],['Arc',N(Math.round(Lg*100)/100)+' cm']],st:['L = '+a+'/360 × 2π × '+N(r)+' ≈ '+N(Math.round(Lg*100)/100)+' cm.','ok']}});
 MAj(7,13,30,'Problèmes de géométrie plane','On combine périmètre, aire et angles : on fait un schéma puis on applique les formules.',
  [sl('l','Côté du carré (cm)',2,10,6,1),sl('p','Taux de la partie ombrée (quart de disque)',0,100,100,5,' %')],
@@ -1531,7 +1531,7 @@ function grille(){var s='',i;
  for(i=-6;i<=6;i+=2)if(i)s+=T(gx(0)-9,gy(i)+4,String(i).replace('-','−'),{s:10,f:GRIS,a:'end'});
  return s+T(gx(0)-8,gy(0)+14,'O',{s:11,b:1,f:GRIS,a:'end'})}
 function tri(P,fill,stroke,lab){var s=PA('M'+P.map(function(p){return gx(p[0])+' '+gy(p[1])}).join('L')+'z',stroke,2.6,fill),cx=0,cy=0;P.forEach(function(p){cx+=p[0]/3;cy+=p[1]/3});
- P.forEach(function(p,i){var vx=p[0]-cx,vy=p[1]-cy,n=Math.hypot(vx,vy)||1,x=gx(p[0])+vx/n*26,y=gy(p[1])-vy/n*26+8;s+=C(gx(p[0]),gy(p[1]),3.8,stroke,'#fff',1.5)+halo(x,y,(lab||['A','B','C'])[i],stroke,28)});return s}
+ P.forEach(function(p,i){var vx=p[0]-cx,vy=p[1]-cy,n=Math.hypot(vx,vy)||1,x=Math.max(30,Math.min(650,gx(p[0])+vx/n*26)),y=Math.max(34,Math.min(344,gy(p[1])-vy/n*26+8));s+=C(gx(p[0]),gy(p[1]),3.8,stroke,'#fff',1.5)+halo(x,y,(lab||['A','B','C'])[i],stroke,28)});return s}
 function trad(P,f){return P.map(f)}
 function ISO(ch,n,page,title,desc,inp,txt,f,nom,extra){
  MAj(ch,n,page,title,desc,inp,txt,function(S,V){var Q=trad(T0,function(p){return f(p,V)}),s=grille()+tri(T0,'rgba(55,138,221,.22)','#2b6cb0',['A','B','C'])+tri(Q,'rgba(226,75,74,.2)','#d33f3e',['A′','B′','C′'])+(extra?extra(V):'');
@@ -1552,7 +1552,7 @@ ISO(8,3,44,'La rotation','Une rotation de centre O et d’angle α fait tourner 
 ISO(8,4,46,'La symétrie centrale','La symétrie de centre O fait correspondre à M le point M′ tel que O soit le milieu de [MM′].',
  [sl('cx','Centre O : abscisse',-3,3,0,1),sl('cy','Centre O : ordonnée',-3,3,0,1)],
  'O est le milieu de [MM′]. § Placer O.|Tracer MO.|Reporter la même longueur de l’autre côté. § Symétrique de A par rapport à O. § Symétrique du triangle. § Binôme : O milieu de [AA′].\nSeul : M′ = 2·O − M. § Symétrie centrale = rotation de 180°.',
- function(p,V){return [2*V.cx-p[0],2*V.cy-p[1]]},'symétrie centrale',function(V){var s=C(gx(+V.cx),gy(+V.cy),5,ORANGE,'#fff',1.5)+T(gx(+V.cx)+10,gy(+V.cy)+16,'O',{s:24,b:1,f:ORANGE});T0.forEach(function(p){s+=L(gx(p[0]),gy(p[1]),gx(2*V.cx-p[0]),gy(2*V.cy-p[1]),ORANGE,1)});return s});
+ function(p,V){return [2*V.cx-p[0],2*V.cy-p[1]]},'symétrie centrale',function(V){var s=C(gx(+V.cx),gy(+V.cy),5,ORANGE,'#fff',1.5)+T(gx(+V.cx)+11,gy(+V.cy)-9,'O',{s:24,b:1,f:'#c97a0a'});T0.forEach(function(p){s+=L(gx(p[0]),gy(p[1]),gx(2*V.cx-p[0]),gy(2*V.cy-p[1]),ORANGE,1)});return s});
 ISO(8,5,48,'La symétrie axiale','L’axe (d) est la médiatrice de [MM′] : M′ est le symétrique de M par rapport à (d).',
  [sl('d','Position de l’axe vertical x =',-3,3,0,1),tg('h','Axe horizontal à la place')],
  'On plie la feuille suivant l’axe. § Tracer l’axe (d).|Mener la perpendiculaire à (d).|Reporter la même distance. § Symétrique par rapport à l’axe vertical. § Même chose avec l’axe horizontal. § Binôme : x′ = 2d − x.\nSeul : y′ = −y pour l’axe horizontal. § (d) médiatrice de [MM′].',
@@ -1696,7 +1696,7 @@ MAj(12,2,92,'Notion de fonction','Une fonction associe à chaque nombre x un uni
 MAj(12,3,94,'Représentation graphique d’une fonction','On trace les points (x ; f(x)) : le graphique d’une fonction affine est une droite.',
  [sl('a','Coefficient a',-3,3,1,1),sl('b','Ordonnée à l’origine b',-4,4,1,1),sl('x','Abscisse du point',-5,5,2,1)],
  'On construit un tableau de valeurs. § Calculer f(−2), f(0), f(2).|Placer les points.|Tracer la droite. § f(x) = x + 1. § f(x) = −2x. § Binôme : points (−2 ; −1), (0 ; 1), (2 ; 3).\nSeul : (0 ; 0), (1 ; −2). § Les points sont alignés.',
- function(S,V){var g=rep2(-7,7,-8,8,40,350,600,320),a=+V.a,b=+V.b,x=+V.x,s=g.svg+L(g.px(-7),g.py(-7*a+b),g.px(7),g.py(7*a+b),ROUGE,3)+pt(g.px(x),g.py(a*x+b),'',ORANGE)+T(g.px(x)+12,g.py(a*x+b)-10,'('+N(x)+' ; '+N(a*x+b)+')',{s:13,b:1,f:ORANGE});return{svg:s,m:[['f(x)',lin(a,b)],['Point','('+N(x)+' ; '+N(a*x+b)+')'],['Ordonnée à l’origine',N(b)]],st:['La droite passe par (0 ; '+N(b)+').','ok']}});
+ function(S,V){var g=rep2(-7,7,-8,8,40,350,600,320),a=+V.a,b=+V.b,x=+V.x,s=g.svg+L(g.px(-7),g.py(-7*a+b),g.px(7),g.py(7*a+b),ROUGE,3)+pt(g.px(x),g.py(Math.max(-8,Math.min(8,a*x+b))),'',ORANGE)+T(Math.min(560,g.px(x)+12),g.py(Math.max(-7,Math.min(8,a*x+b)))-10,'('+N(x)+' ; '+N(a*x+b)+')',{s:13,b:1,f:ORANGE});return{svg:s,m:[['f(x)',lin(a,b)],['Point','('+N(x)+' ; '+N(a*x+b)+')'],['Ordonnée à l’origine',N(b)]],st:['La droite passe par (0 ; '+N(b)+').','ok']}});
 MAj(12,4,96,'Lecture graphique','Sur un graphique, on lit l’image d’un nombre sur l’axe vertical et l’antécédent sur l’axe horizontal.',
  [sl('a','Coefficient a',1,3,2,1),sl('b','b',-2,2,-1,1),sl('v','Valeur à lire (ordonnée)',-4,8,3,1)],
  'On part d’une valeur et on rejoint la courbe. § Choisir une ordonnée.|Se déplacer horizontalement jusqu’à la droite.|Descendre sur l’axe des abscisses. § Antécédent de 3. § Image de 2. § Binôme : x = 2 si f(x) = 2x − 1 ; f(2) = 3.\nSeul : lecture. § Image : verticale puis horizontale.',
@@ -2100,7 +2100,7 @@ document.addEventListener('fullscreenchange',function(){[60,400,1000].forEach(fu
  requestAnimationFrame(function(){b.style.transform='';window.dispatchEvent(new Event('resize'))})},ms)})});
 </script>
 <style>#zfig line,#zfig path,#zfig rect,#zfig circle{vector-effect:non-scaling-stroke}
-html.tab #pdesc{font-size:clamp(12px,1.05vw,16px)!important;line-height:1.15!important;padding-top:20px!important;padding-bottom:4px!important}
+html.tab #pdesc{font-size:clamp(16px,1.5vw,24px)!important;line-height:1.25!important;padding-top:20px!important;padding-bottom:4px!important}
 html.tab #sim{height:calc(100vh - var(--tabtop,52px) - 64px)!important}
 html.tab .hero,html.tab main>h1,html.tab #home{display:none!important}</style>
 <script>
