@@ -2121,4 +2121,7 @@ new MutationObserver(fit).observe(v,{childList:true,subtree:true});
 new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.addEventListener('resize',fit);fit()})();
 </script>
+<style>/* énoncé en haut : un peu plus grand */
+#pdesc{font-size:18px;line-height:1.45}
+html.tab #pdesc{font-size:clamp(19px,1.9vw,30px)!important;line-height:1.3!important}</style>
 </body></html>
